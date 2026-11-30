@@ -1,3 +1,5 @@
+// must stay the first import (loads .env files before other modules read process.env)
+import "./env";
 import { ApolloServer } from "apollo-server-fastify";
 import dotenv from "dotenv-flow";
 
@@ -11,10 +13,7 @@ import { MongoDBConfig } from "./services/mongodb/config";
 // main function
 const main = async () => {
   // load dotenv files
-  dotenv.config({
-    default_node_env: "development",
-    silent: true,
-  });
+  // .env files are loaded in ./env (first import)
   Log.info(`current env ${process.env.NODE_ENV}`);
 
   // log dotenv files in console

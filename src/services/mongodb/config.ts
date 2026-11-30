@@ -40,9 +40,10 @@ export class MongoDBConfig {
     databaseName: string,
     params: string[]
   ): string {
-    return `${method}://${username}:${password}@${serverUri}/${databaseName}${
-      params && params.length > 0 && `?${params.join("&")}`
-    }`;
+    // Only append the query string when params are given (previously an empty
+    // list produced a trailing "false", e.g. ".../mydbfalse").
+    const query = params && params.length > 0 ? `?${params.join("&")}` : "";
+    return `${method}://${username}:${password}@${serverUri}/${databaseName}${query}`;
   }
 
   async connect() {
