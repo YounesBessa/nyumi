@@ -14,6 +14,8 @@ import APP from "../../constants/app";
 import Log from "../../utils/log";
 import HTML_CHANGE_PASSWORD from "../../services/nodemailer/models/changePassword";
 import MESSAGES from "../../constants/messages";
+import StatisticSmoke from "../../models/StatisticSmoke";
+import StatisticWalk from "../../models/StatisticWalk";
 
 const SECRET_KEY = process.env.SECRET_KEY || "secretKey";
 
@@ -24,6 +26,7 @@ const generateToken = (user) => {
       email: user.email,
       firstname: user.firstname,
       lastname: user.lastname,
+      goals: user.goals,
     },
     SECRET_KEY,
     { expiresIn: "365d" }
@@ -104,10 +107,16 @@ export default {
       // hash password and create an auth token
       password = await bcrypt.hash(password, 12);
 
+      const goals = {
+        step: 0,
+        smoke: 0,
+      };
+
       const newUser = new User({
         email,
         password,
         firstname,
+        goals,
         createdAt: new Date().toISOString(),
       });
 
@@ -142,7 +151,39 @@ export default {
         const res = await _getUser(user.id);
 
         return {
-          ...res,
+          ...res._doc,
+          id: res._id,
+          token,
+        };
+      } catch (err) {
+        throw new Error(err);
+      }
+    },
+    async updateUserGoals(
+      _: any,
+      {
+        goals,
+      }: {
+        goals: {
+          step: number;
+          smoke: number;
+        };
+      },
+      context: any
+    ): Promise<any> {
+      const user = checkAuth(context);
+
+      if (!user) throw new AuthenticationError("Action not allowed");
+      const token = generateToken(user);
+
+      try {
+        await User.updateOne({ _id: user.id }, { goals });
+
+        const res = await _getUser(user.id);
+
+        return {
+          ...res._doc,
+          id: res._id,
           token,
         };
       } catch (err) {
@@ -224,6 +265,20 @@ export default {
         }
       } else {
         throw new Error("User not found");
+      }
+    },
+    async deleteUser(_, __, context: any) {
+      const user = checkAuth(context);
+      if (!user) throw new AuthenticationError("Action not allowed");
+
+      try {
+        await User.findByIdAndDelete(user.id);
+        await StatisticSmoke.deleteMany({ userId: user.id });
+        await StatisticWalk.deleteMany({ userId: user.id });
+
+        return true;
+      } catch (err) {
+        throw new Error(err);
       }
     },
   },
