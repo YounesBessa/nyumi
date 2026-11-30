@@ -26,3 +26,10 @@ yarn-error.log*
 
 # Optional eslint cache
 .eslintcache
+
+# Local env, dependencies and OS files
+Thumbs.db
+*.log
+.env
+.env.production
+.env.development
