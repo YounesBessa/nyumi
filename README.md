@@ -4,9 +4,7 @@ Nyumi is a mobile app that helps people cut down on smoking and move more. You l
 
 The matching backend is in [`nyumi-api`](https://github.com/YounesBessa/nyumi-api).
 
-> **Branches.** `master` is an early snapshot from February 2022. It holds the Ionic starter in `client/` and a first NestJS microservice backend in `server/`, which the team later dropped for `nyumi-api`. **The finished app is on the `dev` branch**, with the code at the repository root. Everything below describes `dev`.
-
-## Features (`dev` branch)
+## Features
 
 - **Authentication**: sign up, sign in, and password recovery with a code sent by email (recovery → code → new password). The JWT is stored in `localStorage` and sent to the API.
 - **Home**: a button to log a cigarette, plus today's step count read from Apple Health / Google Fit through `@awesome-cordova-plugins/health` (on a device only).
@@ -24,7 +22,6 @@ Ionic React 6 · React 17 · TypeScript · Capacitor 3 (iOS and Android) · styl
 ## Getting started
 
 ```bash
-git checkout dev
 yarn install
 # GraphQL API base URL (the client appends /graphql). It defaults to http://localhost:5000.
 # nyumi-api listens on PORT (8000 by default), so either set this or start the API with PORT=5000.
@@ -35,11 +32,11 @@ yarn build          # production build in ./build
 
 To run on a device: `yarn build`, then `npx cap sync` and `npx cap open ios` (or `android`). The `dev:ios` and `dev:android` scripts start live reload through the Ionic CLI.
 
-Checked in November 2026 with Node 24 and Yarn 1: `yarn install --frozen-lockfile`, `tsc --noEmit` and `yarn build` all pass on `dev`.
+Checked in November 2026 with Node 24 and Yarn 1: `yarn install --frozen-lockfile`, `tsc --noEmit` and `yarn build` all pass.
 
 ## My contributions
 
-The team had four members: Antoine Kingue, Jérémy, m02xime and me. I made 28 non-merge commits on `dev` (about 1.2k lines added, excluding the generated starter and lock files). My work was mainly UI screens:
+The team had four members: Antoine Kingue, Jérémy, m02xime and me. I made 28 non-merge commits (about 1.2k lines added, excluding the generated starter and lock files). My work was mainly UI screens:
 
 - **Initial client setup**: generated the Ionic React + Capacitor project (iOS and Android shells).
 - **Auth screens**: sign-up and sign-in screens, the auth layout, and the form-field component (structure and styling).
