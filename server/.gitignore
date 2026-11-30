@@ -3,4 +3,5 @@
 .env.test
 .env.test.local
 
-.dev
+.dev.env.production
+.env.*.local
