@@ -21,3 +21,9 @@ yarn-error.log*
 .env.development.local
 .env.test.local
 .env.production.local
+
+# Local env, dependencies and OS files
+Thumbs.db
+*.log
+.env.production
+.env.development
