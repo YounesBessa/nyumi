@@ -10,12 +10,12 @@ export const prefixes = {
 };
 
 const Log = {
-  info: (...message: string[]) => console.log(prefixes.info, ...message),
-  warn: (...message: string[]) => console.warn(prefixes.warn, ...message),
-  error: (...message: string[]) => console.error(prefixes.error, ...message),
-  ready: (...message: string[]) => console.log(prefixes.ready, ...message),
-  wait: (...message: string[]) => console.log(prefixes.wait, ...message),
-  event: (...message: string[]) => console.log(prefixes.event, ...message),
+  info: (...message: unknown[]) => console.log(prefixes.info, ...message),
+  warn: (...message: unknown[]) => console.warn(prefixes.warn, ...message),
+  error: (...message: unknown[]) => console.error(prefixes.error, ...message),
+  ready: (...message: unknown[]) => console.log(prefixes.ready, ...message),
+  wait: (...message: unknown[]) => console.log(prefixes.wait, ...message),
+  event: (...message: unknown[]) => console.log(prefixes.event, ...message),
 };
 
 export default Log;

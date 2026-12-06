@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { AuthenticationError, UserInputError } from "apollo-server-core";
+import { AuthenticationError, UserInputError } from "../../utils/errors";
 import User from "../../models/User";
 import {
   validateRegisterInput,
@@ -75,7 +75,7 @@ export default {
         throw new UserInputError("User not found", { errors });
       }
 
-      const match = await bcrypt.compare(password, user.password);
+      const match = await bcrypt.compare(password, user.password as string);
       if (!match) {
         errors.incorrectCredentials = MESSAGES.ERROR_AUTH_CREDENTIALS;
         throw new UserInputError(MESSAGES.ERROR_AUTH_CREDENTIALS, { errors });
@@ -84,7 +84,7 @@ export default {
       const token = generateToken(user);
 
       return {
-        ...user._doc,
+        ...user.toObject({ minimize: false }),
         id: user._id,
         token,
       };
@@ -125,7 +125,7 @@ export default {
       const token = generateToken(res);
 
       return {
-        ...res._doc,
+        ...res.toObject({ minimize: false }),
         id: res._id,
         token,
       };
@@ -151,7 +151,7 @@ export default {
         const res = await _getUser(user.id);
 
         return {
-          ...res._doc,
+          ...res.toObject({ minimize: false }),
           id: res._id,
           token,
         };
@@ -182,7 +182,7 @@ export default {
         const res = await _getUser(user.id);
 
         return {
-          ...res._doc,
+          ...res.toObject({ minimize: false }),
           id: res._id,
           token,
         };
@@ -240,7 +240,7 @@ export default {
         if (user.recover) {
           if (user.recover.code === code) {
             const now = new Date();
-            const createdAt = new Date(user.recover.createdAt);
+            const createdAt = new Date(user.recover.createdAt as string);
             const ONE_HOUR = 1000 * 60 * 60;
             if (now.valueOf() - createdAt.valueOf() < ONE_HOUR) {
               const token = generateToken(user);
@@ -249,7 +249,7 @@ export default {
               user.recover = undefined;
               const res = await user.save();
               return {
-                ...res._doc,
+                ...res.toObject({ minimize: false }),
                 id: res._id,
                 token,
               };

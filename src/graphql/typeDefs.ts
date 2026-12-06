@@ -1,6 +1,6 @@
-import { gql } from "apollo-server-core";
+// Plain SDL string (Apollo Server 4+ no longer ships `gql`)
 
-export default gql`
+export default `#graphql
   type UserGoals {
     step: Int
     smoke: Int

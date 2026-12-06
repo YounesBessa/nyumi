@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-var-requires */
 import nodemailer from "nodemailer";
 import dotenv from "dotenv-flow";
 

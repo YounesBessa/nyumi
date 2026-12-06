@@ -1,4 +1,4 @@
-import { AuthenticationError } from "apollo-server-core";
+import { AuthenticationError } from "../../utils/errors";
 import StatisticWalk from "../../models/StatisticWalk";
 import checkAuth from "../../utils/checkAuth";
 import Log from "../../utils/log";

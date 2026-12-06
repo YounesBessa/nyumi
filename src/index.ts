@@ -1,16 +1,21 @@
 // must stay the first import (loads .env files before other modules read process.env)
 import "./env";
-import { ApolloServer } from "apollo-server-fastify";
+import { ApolloServer, ApolloServerPlugin } from "@apollo/server";
+import fastifyApollo, {
+  fastifyApolloDrainPlugin,
+} from "@as-integrations/fastify";
+import cors, { FastifyCorsOptions } from "@fastify/cors";
 import dotenv from "dotenv-flow";
-import cors from "cors";
-import fastifyExpress from "fastify-express";
+import fastify, { FastifyRequest } from "fastify";
 
 import resolvers from "./graphql/resolvers";
 import typeDefs from "./graphql/typeDefs";
 import Log from "./utils/log";
-import fastify, { FastifyInstance } from "fastify";
-import { ApolloServerPluginDrainHttpServer } from "apollo-server-core";
 import { MongoDBConfig } from "./services/mongodb/config";
+
+type Context = { request: FastifyRequest };
+
+const GRAPHQL_PATH = "/graphql";
 
 // main function
 const main = async () => {
@@ -20,7 +25,7 @@ const main = async () => {
 
   // log dotenv files in console
   dotenv
-    .listDotenvFiles(".", process.env.NODE_ENV)
+    .listFiles({ path: ".", node_env: process.env.NODE_ENV })
     .forEach((file) => Log.info(`loaded env from ${file}`));
 
   // define app props with env vars
@@ -35,10 +40,10 @@ const main = async () => {
 
   // APOLLO PLUGINS
 
-  const BASIC_LOGGING = {
+  const BASIC_LOGGING: ApolloServerPlugin<Context> = {
     // Fires whenever a GraphQL request is received from a client.
     async requestDidStart(requestContext) {
-      Log.info("request started:", requestContext.request.query);
+      Log.info("request started:", requestContext.request.query ?? "");
 
       return {
         // Fires whenever Apollo Server will parse a GraphQL
@@ -60,18 +65,6 @@ const main = async () => {
     },
   };
 
-  const fastifyAppClosePlugin = (app: FastifyInstance) => {
-    return {
-      async serverWillStart() {
-        return {
-          async drainServer() {
-            await app.close();
-          },
-        };
-      },
-    };
-  };
-
   // CORS
 
   const allowedOrigins = [
@@ -87,46 +80,45 @@ const main = async () => {
   ];
 
   // Reflect the origin if it's in the allowed list or not defined (cURL, Postman, etc.)
-  const corsOptions = {
+  const corsOptions: FastifyCorsOptions = {
     origin: (origin, callback) => {
-      if (allowedOrigins.includes(origin) || !origin) {
+      if (!origin || allowedOrigins.includes(origin)) {
         callback(null, true);
       } else {
-        callback(new Error("Origin not allowed by CORS"));
+        callback(new Error("Origin not allowed by CORS"), false);
       }
     },
+    // same methods as the previous `cors` middleware (@fastify/cors defaults to GET,HEAD,POST)
+    methods: "GET,HEAD,PUT,PATCH,POST,DELETE",
   };
 
   // generate fastify app
   const app = fastify();
 
   // generate apollo server
-  const server = new ApolloServer({
+  const server = new ApolloServer<Context>({
     typeDefs,
     resolvers,
-    context: ({ request }) => ({ request }),
-    plugins: [
-      BASIC_LOGGING,
-      fastifyAppClosePlugin(app),
-      ApolloServerPluginDrainHttpServer({ httpServer: app.server }),
-    ],
+    plugins: [BASIC_LOGGING, fastifyApolloDrainPlugin(app)],
   });
 
   // run server with mongo and apollo
   try {
-    await app.register(fastifyExpress);
-    app.use(cors(corsOptions));
+    await app.register(cors, corsOptions);
     await dbConfig.connect();
     Log.event("connected to mongodb");
     await server.start();
     Log.event("apollo server started");
-    app.register(server.createHandler());
-    const address = await app.listen(
-      process.env.PORT || 8000,
-      process.env.NODE_ENV === "production" ? "0.0.0.0" : "localhost"
-    );
+    await app.register(fastifyApollo(server), {
+      path: GRAPHQL_PATH,
+      context: async (request) => ({ request }),
+    });
+    const address = await app.listen({
+      port: Number(process.env.PORT) || 8000,
+      host: process.env.NODE_ENV === "production" ? "0.0.0.0" : "localhost",
+    });
     Log.ready(
-      `started server on ${address}, graphpql: ${address + server.graphqlPath}`
+      `started server on ${address}, graphpql: ${address + GRAPHQL_PATH}`
     );
   } catch (err) {
     Log.error(err);
