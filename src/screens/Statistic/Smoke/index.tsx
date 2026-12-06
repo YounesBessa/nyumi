@@ -13,12 +13,12 @@ import {
 } from "chart.js";
 import { Chart } from "react-chartjs-2";
 import React from "react";
-import { useQuery } from "@apollo/react-hooks";
+import { useQuery } from "@apollo/client/react";
 import { GET_SMOKES } from "../../../queries/smoke";
 import { Cigarette } from "../../../types/cigarette";
 import convertDate from "../../../utils/convertDate";
 import { AuthContext } from "../../../contexts/Auth";
-import { Share } from "iconsax-react";
+import { Share } from "../../../components/Icon";
 import Button from "../../../components/Layout/Button";
 import Link from "../../../components/Link";
 
@@ -48,7 +48,7 @@ const options = {
 
 const StatisticSmoke: React.FC = () => {
   const { user } = React.useContext(AuthContext);
-  const { data } = useQuery(GET_SMOKES);
+  const { data } = useQuery<any>(GET_SMOKES);
 
   const cigarettes = data?.getAllSmoke || [];
 

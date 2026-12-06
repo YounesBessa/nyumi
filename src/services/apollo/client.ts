@@ -1,17 +1,20 @@
-import { ApolloClient } from "apollo-client";
-import { HttpLink } from "apollo-link-http";
-import { setContext } from "apollo-link-context";
-import { InMemoryCache } from "apollo-cache-inmemory";
+import {
+  ApolloClient,
+  ApolloLink,
+  HttpLink,
+  InMemoryCache,
+} from "@apollo/client";
+import { SetContextLink } from "@apollo/client/link/context";
 
 const uri =
-  (process.env.REACT_APP_API_URL || "http://localhost:5000") + "/graphql";
+  (import.meta.env.VITE_API_URL || "http://localhost:5000") + "/graphql";
 
 const httpLink = new HttpLink({
   uri,
   credentials: "same-origin",
 });
 
-const authLink = setContext(() => {
+const authLink = new SetContextLink(() => {
   const token = localStorage.getItem("jwtToken");
   return {
     headers: {
@@ -20,7 +23,7 @@ const authLink = setContext(() => {
   };
 });
 
-export const client: any = new ApolloClient({
-  link: authLink.concat(httpLink),
+export const client = new ApolloClient({
+  link: ApolloLink.from([authLink, httpLink]),
   cache: new InMemoryCache(),
 });

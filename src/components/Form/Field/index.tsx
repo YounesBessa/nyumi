@@ -88,12 +88,12 @@ export const Container = styled.input<{ error?: string }>`
   width: 100%;
   height: 40px;
 
-  :focus {
+  &:focus {
     border: 1px solid ${({ theme }) => theme.colors.accent.light};
     color: ${({ theme }) => theme.colors.text.lightest};
   }
 
-  ::placeholder {
+  &::placeholder {
     color: ${({ theme }) => theme.colors.text.light};
   }
 

@@ -2,20 +2,29 @@
 
 android {
   compileOptions {
-      sourceCompatibility JavaVersion.VERSION_1_8
-      targetCompatibility JavaVersion.VERSION_1_8
+      sourceCompatibility JavaVersion.VERSION_21
+      targetCompatibility JavaVersion.VERSION_21
   }
 }
 
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
 apply from: "../capacitor-cordova-android-plugins/cordova.variables.gradle"
+
 dependencies {
+    implementation project(':capacitor-cordova-android')
+    implementation project(':capacitor-cordova-android-plugins')
     implementation project(':capacitor-app')
     implementation project(':capacitor-haptics')
     implementation project(':capacitor-keyboard')
     implementation project(':capacitor-status-bar')
-
+    implementation "androidx.health.connect:connect-client:1.2.0-alpha06"
 }
-
+apply from: "../../node_modules/cordova-plugin-health/src/android/build-extras.gradle"
 
 if (hasProperty('postBuildExtras')) {
   postBuildExtras()

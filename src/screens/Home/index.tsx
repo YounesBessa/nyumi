@@ -1,18 +1,18 @@
 import styled from "styled-components";
 import Page from "../../components/Page";
-import { AddSquare, Kanban, Setting2 } from "iconsax-react";
-import { useHistory } from "react-router";
+import { AddSquare, Kanban, Setting2 } from "../../components/Icon";
+import { useNavigate } from "react-router-dom";
 import ROUTES from "../../constants/routes";
 import { useCallback, useEffect, useState } from "react";
 import { insertCigarette, retrieveCigarettes } from "../../services/storage";
 import { Cigarette } from "../../types/cigarette";
-import { useMutation } from "@apollo/react-hooks";
+import { useMutation } from "@apollo/client/react";
 import { ADD_SMOKE } from "../../queries/smoke";
 
 import { Health, HealthData } from "@awesome-cordova-plugins/health";
 
 const Home: React.FC = () => {
-  const router = useHistory();
+  const navigate = useNavigate();
 
   const [todayCigarettes, setTodayCigarettes] = useState<number>(
     retrieveCigarettes("today").length
@@ -55,7 +55,7 @@ const Home: React.FC = () => {
       header={
         <Setting2
           onClick={() => {
-            router.push(ROUTES.ACCOUNT);
+            navigate(ROUTES.ACCOUNT);
           }}
         />
       }
@@ -75,7 +75,7 @@ const Home: React.FC = () => {
             </CardSection>
             <CardSection
               onClick={() => {
-                router.push(ROUTES.STATISTICS_SMOKE);
+                navigate(ROUTES.STATISTICS_SMOKE);
               }}
             >
               <Kanban size={50} />
@@ -93,7 +93,7 @@ const Home: React.FC = () => {
             </CardSection>
             <CardSection
               onClick={() => {
-                router.push(ROUTES.STATISTICS_STEP);
+                navigate(ROUTES.STATISTICS_STEP);
               }}
             >
               <Kanban size={50} />
@@ -122,7 +122,7 @@ const Card = styled.section<{ color?: string }>`
   padding: 10px;
   margin-top: 15px;
 
-  :first-child {
+  &:first-child {
     margin-top: 0;
   }
 `;

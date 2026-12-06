@@ -101,7 +101,7 @@ export const AuthButton = styled(Button)<{
     cursor: not-allowed;
     filter: brightness(0.5);
 
-    :hover {
+    &:hover {
       filter: brightness(0.5);
     }
   `}

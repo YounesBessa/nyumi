@@ -1,5 +1,5 @@
 import React from "react";
-import { useHistory } from "react-router";
+import { useNavigate } from "react-router-dom";
 import Field from "../../../components/Form/Field";
 import {
   AuthButton,
@@ -17,17 +17,19 @@ import Page from "../../../components/Page";
 import ROUTES from "../../../constants/routes";
 import { AuthContext } from "../../../contexts/Auth";
 import { useForm } from "../../../hooks/useForm";
-import { useMutation } from "@apollo/react-hooks";
+import graphQLErrors from "../../../utils/graphQLErrors";
+import { useMutation } from "@apollo/client/react";
 import { REGISTER_USER } from "../../../queries/auth";
 import APP from "../../../constants/app";
 import capitalize from "../../../utils/captitalize";
 
 const SignUp: React.FC = () => {
-  const router = useHistory();
+  const navigate = useNavigate();
   const context = React.useContext(AuthContext);
 
   const registerUserCallback = () => {
-    addUser();
+    // Errors are handled by onError below.
+    addUser().catch(() => undefined);
   };
 
   const { onChange, onSubmit, values, valid, setErrors, errors } = useForm(
@@ -39,13 +41,13 @@ const SignUp: React.FC = () => {
     }
   );
 
-  const [addUser, { loading }] = useMutation(REGISTER_USER, {
+  const [addUser, { loading }] = useMutation<any>(REGISTER_USER, {
     update(_, { data: { register: userData } }) {
       context.login(userData);
-      router.push(ROUTES.GOAL);
+      navigate(ROUTES.GOAL);
     },
-    onError(err: any) {
-      setErrors(err.graphQLErrors[0].extensions?.exception.errors);
+    onError(err) {
+      setErrors(graphQLErrors(err)[0].extensions?.exception.errors);
     },
     variables: values,
   });
@@ -112,7 +114,7 @@ const SignUp: React.FC = () => {
               valid
               outline
               onClick={() => {
-                router.push(ROUTES.SIGN_IN);
+                navigate(ROUTES.SIGN_IN);
               }}
             >
               {"Retour"}

@@ -1,6 +1,0 @@
-{
-	"appId": "com.onruntime.nyumi",
-	"appName": "client",
-	"webDir": "build",
-	"bundledWebRuntime": false
-}

@@ -1,6 +1,7 @@
-import { useMutation } from "@apollo/react-hooks";
+import graphQLErrors from "../../../utils/graphQLErrors";
+import { useMutation } from "@apollo/client/react";
 import React from "react";
-import { useHistory } from "react-router";
+import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
 import Field from "../../../components/Form/Field";
 import {
@@ -25,11 +26,12 @@ import { useForm } from "../../../hooks/useForm";
 import { LOGIN_USER } from "../../../queries/auth";
 
 const SignIn: React.FC = () => {
-  const router = useHistory();
+  const navigate = useNavigate();
   const context = React.useContext(AuthContext);
 
   const loginUserCallback = () => {
-    loginUser();
+    // Errors are handled by onError below.
+    loginUser().catch(() => undefined);
   };
 
   const { onChange, onSubmit, values, setErrors, valid } = useForm(
@@ -40,13 +42,13 @@ const SignIn: React.FC = () => {
     }
   );
 
-  const [loginUser, { loading }] = useMutation(LOGIN_USER, {
+  const [loginUser, { loading }] = useMutation<any>(LOGIN_USER, {
     update(_, { data: { login: _userData } }) {
       context.login(_userData);
-      router.push(ROUTES.MAIN);
+      navigate(ROUTES.MAIN);
     },
-    onError(err: any) {
-      setErrors(err.graphQLErrors[0].extensions?.exception.errors);
+    onError(err) {
+      setErrors(graphQLErrors(err)[0].extensions?.exception.errors);
     },
     variables: values,
   });

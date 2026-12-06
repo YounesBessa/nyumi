@@ -1,6 +1,7 @@
-import { useMutation } from "@apollo/react-hooks";
+import graphQLErrors from "../../../utils/graphQLErrors";
+import { useMutation } from "@apollo/client/react";
 import React from "react";
-import { useHistory } from "react-router";
+import { useNavigate } from "react-router-dom";
 import Field from "../../../components/Form/Field";
 import {
   AuthButton,
@@ -20,7 +21,7 @@ import { useForm } from "../../../hooks/useForm";
 import { RECOVER_USER } from "../../../queries/auth";
 
 const Recovery: React.FC = () => {
-  const router = useHistory();
+  const navigate = useNavigate();
 
   const [success, setSuccess] = React.useState<boolean>(false);
   const [errors, setErrors] = React.useState({
@@ -28,20 +29,21 @@ const Recovery: React.FC = () => {
   });
 
   const recoverCallback = () => {
-    recover();
+    // Errors are handled by onError below.
+    recover().catch(() => undefined);
   };
 
   const { onChange, onSubmit, values, valid } = useForm(recoverCallback, {
     email: "",
   });
 
-  const [recover, { loading }] = useMutation(RECOVER_USER, {
+  const [recover, { loading }] = useMutation<any>(RECOVER_USER, {
     update(_, { data }) {
       setSuccess(data?.recoverUser.success);
     },
     onError(err) {
       setErrors({
-        email: err.graphQLErrors[0].message,
+        email: graphQLErrors(err)[0].message,
       });
     },
     variables: values,
@@ -85,7 +87,7 @@ const Recovery: React.FC = () => {
               valid
               outline
               onClick={() => {
-                router.push(ROUTES.SIGN_IN);
+                navigate(ROUTES.SIGN_IN);
               }}
             >
               {"Retour"}

@@ -1,6 +1,6 @@
 import { IonPage } from "@ionic/react";
-import { BackSquare } from "iconsax-react";
-import { useHistory } from "react-router";
+import { BackSquare } from "../Icon";
+import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
 import ROUTES from "../../constants/routes";
 
@@ -17,14 +17,12 @@ const Page: React.FC<Props> = ({
   disableBack,
   header,
 }: Props) => {
-  const router = useHistory();
+  const navigate = useNavigate();
   return (
     <Container>
       {toolbar && (
         <Toolbar>
-          {!disableBack && (
-            <BackSquare onClick={() => router.push(ROUTES.MAIN)} />
-          )}
+          {!disableBack && <BackSquare onClick={() => navigate(ROUTES.MAIN)} />}
           {header && header}
         </Toolbar>
       )}

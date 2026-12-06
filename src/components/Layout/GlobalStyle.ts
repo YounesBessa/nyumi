@@ -192,7 +192,7 @@ export default createGlobalStyle`
         transition: all 0.2s;
         cursor: pointer;
 
-        :hover {
+        &:hover {
             color: rgba(255, 255, 255, 1);
         }
     }

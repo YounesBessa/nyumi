@@ -27,7 +27,7 @@ export default styled.button<{ outline?: boolean }>`
   transition: all 0.2s;
   line-height: 1;
   user-select: none;
-  :hover {
+  &:hover {
     filter: brightness(0.8);
   }
 `;

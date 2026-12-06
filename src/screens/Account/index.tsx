@@ -1,6 +1,6 @@
-import { useMutation } from "@apollo/react-hooks";
+import { useMutation } from "@apollo/client/react";
 import React from "react";
-import { useHistory } from "react-router";
+import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
 import Theme from "../../components/Account/Theme";
 import Field from "../../components/Form/Field";
@@ -24,7 +24,7 @@ import capitalize from "../../utils/captitalize";
 import { clearStorage } from "../../services/storage";
 
 const Account: React.FC = () => {
-  const router = useHistory();
+  const navigate = useNavigate();
 
   const { user, login, logout } = React.useContext(AuthContext);
 
@@ -40,7 +40,7 @@ const Account: React.FC = () => {
     }
   );
 
-  const [updateUser] = useMutation(UPDATE_USER, {
+  const [updateUser] = useMutation<any>(UPDATE_USER, {
     variables: values,
     update(_, { data: { updateUser: _userData } }) {
       login(_userData);
@@ -51,7 +51,7 @@ const Account: React.FC = () => {
     update() {
       clearStorage();
       logout();
-      router.push(ROUTES.SIGN_IN);
+      navigate(ROUTES.SIGN_IN);
     },
   });
 
@@ -97,11 +97,7 @@ const Account: React.FC = () => {
           </FieldContainer>
         </FieldGroup>
         <FieldGroup>
-          <AuthButton
-            valid
-            outline
-            onClick={() => router.push(ROUTES.RECOVERY)}
-          >
+          <AuthButton valid outline onClick={() => navigate(ROUTES.RECOVERY)}>
             {"Changer de mot de passe"}
           </AuthButton>
         </FieldGroup>
@@ -111,7 +107,7 @@ const Account: React.FC = () => {
         <Section>
           <SubTitle>Objectifs</SubTitle>
           <Row>
-            <AuthButton valid onClick={() => router.push(ROUTES.GOAL)}>
+            <AuthButton valid onClick={() => navigate(ROUTES.GOAL)}>
               {"Modifier les objectifs"}
             </AuthButton>
           </Row>
@@ -150,7 +146,7 @@ const Account: React.FC = () => {
           outline
           onClick={() => {
             logout();
-            router.push(ROUTES.SIGN_IN);
+            navigate(ROUTES.SIGN_IN);
           }}
         >
           {"Déconnexion"}

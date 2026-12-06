@@ -1,8 +1,6 @@
 import React from "react";
-import jwtDecode from "jwt-decode";
-import { useHistory } from "react-router";
+import { jwtDecode } from "jwt-decode";
 import { User } from "../types/auth";
-import ROUTES from "../constants/routes";
 
 const initialState = {
   user: null,
@@ -44,7 +42,6 @@ const authReducer = (state: any, action: any) => {
 };
 
 const AuthProvider = (props: any) => {
-  const router = useHistory();
   const [state, dispatch] = React.useReducer(authReducer, initialState);
 
   const login = (userData: any) => {

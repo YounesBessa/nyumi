@@ -105,8 +105,8 @@ const CodeField = styled(Field)`
   height: 100px;
   text-align: center;
   font-size: ${({ theme }) => theme.size.title};
-  ::-webkit-outer-spin-button,
-  ::-webkit-inner-spin-button {
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
     /* display: none; <- Crashes Chrome on hover */
     -webkit-appearance: none;
     margin: 0;

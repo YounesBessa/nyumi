@@ -5,13 +5,13 @@ import Button from "../../components/Layout/Button";
 import React from "react";
 import { useForm } from "../../hooks/useForm";
 import { UPDATE_USER_GOALS } from "../../queries/users";
-import { useMutation } from "@apollo/react-hooks";
+import { useMutation } from "@apollo/client/react";
 import { AuthContext } from "../../contexts/Auth";
-import { useHistory } from "react-router";
+import { useNavigate } from "react-router-dom";
 import ROUTES from "../../constants/routes";
 
 const Goal: React.FC = () => {
-  const router = useHistory();
+  const navigate = useNavigate();
   const { user, login } = React.useContext(AuthContext);
 
   const updateUserCallback = () => {
@@ -26,11 +26,11 @@ const Goal: React.FC = () => {
     }
   );
 
-  const [updateUserGoals] = useMutation(UPDATE_USER_GOALS, {
+  const [updateUserGoals] = useMutation<any>(UPDATE_USER_GOALS, {
     variables: values,
     update(_, { data: { updateUserGoals: _userData } }) {
       login(_userData);
-      router.push(ROUTES.MAIN);
+      navigate(ROUTES.MAIN);
     },
   });
 
@@ -146,8 +146,8 @@ const GoalField = styled(Field)`
   height: 80px;
   text-align: center;
   font-size: ${({ theme }) => theme.size.title};
-  ::-webkit-outer-spin-button,
-  ::-webkit-inner-spin-button {
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
     -webkit-appearance: none;
     margin: 0;
   }

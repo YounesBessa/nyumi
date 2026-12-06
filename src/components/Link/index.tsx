@@ -10,7 +10,6 @@ interface LinkProps {
 
 const Link: React.FC<LinkProps> = ({
   href,
-  as,
   className,
   children,
 }: LinkProps) => {
@@ -18,7 +17,7 @@ const Link: React.FC<LinkProps> = ({
 
   if (internal) {
     return (
-      <InternalLink to={href} component={as} className={className}>
+      <InternalLink to={href} className={className}>
         {children}
       </InternalLink>
     );
