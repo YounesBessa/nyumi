@@ -1,108 +1,105 @@
-import React, { ReactNode } from "react";
-
+import React from "react";
 import styled from "styled-components";
 
-interface Props {
-  pattern?: RegExp;
-  errors?: any;
-  setErrors?: React.Dispatch<React.SetStateAction<any>>;
+interface Props extends React.InputHTMLAttributes<HTMLInputElement> {
+  /** Label shown above the input */
+  label?: string;
+  /** Error message shown under the input */
   error?: string;
-  children?: ReactNode;
-  required?: boolean;
-  [key: string]: any;
+  /** Help text shown under the input when there is no error */
+  hint?: string;
+  className?: string;
 }
 
+/** Text input with an optional label, hint and error message. */
 const Field: React.FC<Props> = ({
-  pattern,
+  label,
   error,
-  errors,
-  setErrors,
-  children,
-  required,
+  hint,
+  className,
+  id,
   ...rest
-}: Props) => {
-  React.useEffect(() => {
-    if (setErrors && errors && !errors[rest.name] && required && !rest.value) {
-      setErrors({
-        ...errors,
-        [rest.name]: `Empty ${rest.name}`,
-      });
-    }
-  }, [errors, required, rest, setErrors]);
+}: Props) => (
+  <Wrapper>
+    {label && <Label htmlFor={id}>{label}</Label>}
+    <Container
+      id={id}
+      className={className}
+      $invalid={!!error}
+      aria-invalid={!!error}
+      aria-describedby={error || hint ? `${id}-help` : undefined}
+      {...rest}
+    />
+    {error ? (
+      <Error id={`${id}-help`} role="alert">
+        {error}
+      </Error>
+    ) : (
+      hint && <Hint id={`${id}-help`}>{hint}</Hint>
+    )}
+  </Wrapper>
+);
 
-  const handleChange = (event: any) => {
-    if (errors && setErrors) {
-      if (pattern) {
-        const regExPattern = new RegExp(pattern);
-        if (!regExPattern.test(event.target.value)) {
-          setErrors({
-            ...errors,
-            [rest.name]: `Invalid ${rest.name}`,
-          });
-        } else {
-          delete errors[rest.name];
-          setErrors(errors);
-        }
-      } else {
-        delete errors[rest.name];
-        setErrors(errors);
-      }
-    }
-    if (rest.onChange) rest.onChange(event);
-  };
-
-  const hasError: boolean = error === `Empty ${rest.name}` ? false : true;
-
-  return (
-    <>
-      {!children ? (
-        <Container
-          {...rest}
-          onChange={handleChange}
-          error={hasError ? error : undefined}
-        />
-      ) : (
-        children
-      )}
-      {hasError && <Error>{error}</Error>}
-    </>
-  );
-};
-
-export const Error = styled.p`
-  color: ${({ theme }) => theme.colors.layout.lighter};
-  margin-top: 5px;
-  font-size: ${({ theme }) => theme.size.tiny};
-  color: ${({ theme }) => theme.colors.accent.red} !important;
+const Wrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  width: 100%;
 `;
 
-export const Container = styled.input<{ error?: string }>`
-  padding: 2px 4px 4px 6px;
+const Label = styled.label`
+  margin-bottom: 6px;
+  font-size: ${({ theme }) => theme.size.small};
+  font-weight: ${({ theme }) => theme.weight.medium};
+  color: ${({ theme }) => theme.colors.text.lighter};
+`;
+
+export const Error = styled.p`
+  margin-top: 6px;
+  font-size: ${({ theme }) => theme.size.tiny};
+  color: ${({ theme }) => theme.colors.accent.red};
+  line-height: 1.4;
+`;
+
+const Hint = styled.p`
+  margin-top: 6px;
+  font-size: ${({ theme }) => theme.size.tiny};
+  color: ${({ theme }) => theme.colors.text.light};
+`;
+
+export const Container = styled.input<{ $invalid?: boolean }>`
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid
+    ${({ theme, $invalid }) =>
+      $invalid ? theme.colors.accent.red : theme.colors.border};
   background-color: ${({ theme }) => theme.colors.layout.darkest};
   color: ${({ theme }) => theme.colors.text.lightest};
-  transition: all 0.2s;
-  border: 1px solid ${({ theme }) => theme.colors.layout.darkest};
+  font-size: ${({ theme }) => theme.size.normal};
   outline: none;
-  border-radius: 6px;
-  font-size: ${({ theme }) => theme.size.small};
-  width: 100%;
-  height: 40px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
 
   &:focus {
-    border: 1px solid ${({ theme }) => theme.colors.accent.light};
-    color: ${({ theme }) => theme.colors.text.lightest};
+    border-color: ${({ theme }) => theme.colors.accent.light};
+    box-shadow: 0 0 0 3px ${({ theme }) => theme.colors.border};
   }
 
   &::placeholder {
     color: ${({ theme }) => theme.colors.text.light};
   }
 
-  ${({ error, theme }) =>
-    error &&
-    `
-    border: 1px solid ${theme.colors.accent.red} !important;
-    color: ${theme.colors.accent.red} !important;
-  `}
+  &[readonly] {
+    opacity: 0.7;
+  }
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
 `;
 
 export default Field;

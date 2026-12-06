@@ -1,58 +1,27 @@
 import React from "react";
 
-export const useForm = (
-  callback: () => void,
-  initialState = {}
-): {
-  onChange: (
-    event: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
-  ) => void;
-  onSubmit: (event: React.FormEvent) => void;
-  setValues: React.Dispatch<React.SetStateAction<any>>;
-  values: any;
-  errors: any;
-  setErrors: React.Dispatch<React.SetStateAction<any>>;
-  valid: boolean;
-} => {
-  const [values, setValues] = React.useState(initialState);
-  const [errors, setErrors] = React.useState({});
-  const valid = errors && Object.entries(errors).length === 0;
+/** Controlled form state with field errors (`errors.general` for the form). */
+export const useForm = <T extends Record<string, string>>(
+  callback: (values: T) => void,
+  initialState: T
+) => {
+  const [values, setValues] = React.useState<T>(initialState);
+  const [errors, setErrors] = React.useState<Record<string, string>>({});
 
-  const onChange = (
-    event: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
-  ) => {
-    if (event.target.getAttribute("contenteditable"))
-      setValues({
-        ...values,
-        [event.target.getAttribute("name") || ""]: event.target.textContent,
-      });
-    else if (
-      event.target.type === "checkbox" &&
-      event.target instanceof HTMLInputElement
-    )
-      setValues({
-        ...values,
-        [event.target.name]: event.target.checked,
-      });
-    else setValues({ ...values, [event.target.name]: event.target.value });
+  const onChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = event.target;
+    setValues((v) => ({ ...v, [name]: value }));
+    // Editing a field clears its error and the general one.
+    setErrors(({ [name]: _field, general: _general, ...rest }) => rest);
   };
 
   const onSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    if (valid) callback();
+    callback(values);
   };
 
-  return {
-    onChange,
-    onSubmit,
-    values,
-    setValues,
-    errors,
-    setErrors,
-    valid,
-  };
+  /** true when every field has a value */
+  const filled = Object.values(values).every((v) => v.trim() !== "");
+
+  return { onChange, onSubmit, values, setValues, errors, setErrors, filled };
 };

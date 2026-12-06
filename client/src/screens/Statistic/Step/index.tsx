@@ -1,83 +1,89 @@
-import styled from "styled-components";
-import { AuthStepHeader, AuthStepTitle } from "../../../components/Layout/Auth";
+import { useMutation } from "@apollo/client/react";
+import React from "react";
+import { useTheme } from "styled-components";
+import StatisticView from "../../../components/Chart/StatisticView";
+import Field from "../../../components/Form/Field";
+import { AuthForm } from "../../../components/Layout/Auth";
+import Button from "../../../components/Layout/Button";
 import Page from "../../../components/Page";
-import { Bar } from "react-chartjs-2";
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  BarElement,
-  Title,
-  Tooltip,
-  Legend,
-} from "chart.js";
-import moment from "moment";
-
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  BarElement,
-  Title,
-  Tooltip,
-  Legend
-);
-
-export const options = {
-  maintainAspectRatio: false,
-  responsive: true,
-  plugins: {
-    legend: {
-      position: "top" as const,
-    },
-    title: {
-      display: false,
-      text: "Stats",
-    },
-  },
-};
-
-const labels = [...new Array(7)].map((i, idx) =>
-  moment().startOf("day").subtract(idx, "days")
-);
-
-export const data = {
-  labels,
-  datasets: [
-    {
-      label: "Nombre de pas",
-      data: labels.map(() => 2000),
-      backgroundColor: "rgba(255, 99, 132, 0.5)",
-    },
-  ],
-};
+import { Muted, Panel, Section, SectionTitle } from "../../../components/Ui";
+import { AuthContext } from "../../../contexts/Auth";
+import { STAT_QUERIES, useWalks } from "../../../hooks/useStatistics";
+import { ADD_WALK } from "../../../queries/walk";
+import { fieldErrors } from "../../../utils/graphQLErrors";
+import { WalkEntry } from "../../../utils/stats";
 
 const StatisticStep: React.FC = () => {
+  const theme = useTheme();
+  const { user } = React.useContext(AuthContext);
+  const { entries, loading, error, refetch } = useWalks();
+  const [amount, setAmount] = React.useState("");
+  const [formError, setFormError] = React.useState("");
+
+  const [addWalk, { loading: adding }] = useMutation(ADD_WALK, {
+    refetchQueries: STAT_QUERIES,
+    awaitRefetchQueries: true,
+  });
+
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const value = Number(amount);
+    if (!Number.isInteger(value) || value < 1 || value > 100000) {
+      setFormError("Entre un nombre de pas entre 1 et 100 000");
+      return;
+    }
+    setFormError("");
+    addWalk({ variables: { amount: value } })
+      .then(() => setAmount(""))
+      .catch((err) => {
+        const errors = fieldErrors(err);
+        setFormError(errors.amount || errors.general);
+      });
+  };
+
   return (
-    <Page toolbar>
-      <Content>
-        <AuthStepHeader>
-          <AuthStepTitle>Nombre de pas</AuthStepTitle>
-          <ChartContainer>
-            <Bar options={options} data={data} />
-          </ChartContainer>
-        </AuthStepHeader>
-      </Content>
+    <Page toolbar title="Pas">
+      <StatisticView
+        entries={entries}
+        value={(w: WalkEntry) => w.amount}
+        loading={loading}
+        error={error}
+        onRetry={() => refetch()}
+        goal={user?.goals.step ?? 0}
+        goalKind="min"
+        label="Pas"
+        unit="pas"
+        color={theme.colors.step}
+      />
+      <Section>
+        <Panel>
+          <SectionTitle>Ajouter une marche</SectionTitle>
+          <Muted>
+            Sur téléphone, les pas d’Apple Santé ou de Health Connect sont
+            ajoutés automatiquement. Tu peux aussi les saisir ici.
+          </Muted>
+          <AuthForm onSubmit={submit} noValidate>
+            <Field
+              id="amount"
+              name="amount"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={100000}
+              placeholder="Nombre de pas, ex. 3 000"
+              aria-label="Nombre de pas"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              error={formError}
+            />
+            <Button type="submit" disabled={adding || !amount}>
+              {adding ? "Ajout…" : "Ajouter les pas"}
+            </Button>
+          </AuthForm>
+        </Panel>
+      </Section>
     </Page>
   );
 };
-
-const Content = styled.div`
-  display: flex;
-  flex-direction: column;
-  padding: 0 15px;
-`;
-
-const ChartContainer = styled.div`
-  max-height: 300px;
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  overflow: auto;
-`;
 
 export default StatisticStep;

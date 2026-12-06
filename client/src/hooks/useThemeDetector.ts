@@ -1,17 +1,18 @@
 import React from "react";
 
+const query = "(prefers-color-scheme: dark)";
+
+/** true when the system uses a dark colour scheme (updates live). */
 const useThemeDetector = () => {
-  const getCurrentTheme = () =>
-    window.matchMedia("(prefers-color-scheme: dark)").matches;
-  const [isDarkTheme, setIsDarkTheme] = React.useState(getCurrentTheme());
-  const mqListener = (e: any) => {
-    setIsDarkTheme(e.matches);
-  };
+  const [isDarkTheme, setIsDarkTheme] = React.useState(
+    () => window.matchMedia(query).matches
+  );
 
   React.useEffect(() => {
-    const darkThemeMq = window.matchMedia("(prefers-color-scheme: dark)");
-    darkThemeMq.addListener(mqListener);
-    return () => darkThemeMq.removeListener(mqListener);
+    const mq = window.matchMedia(query);
+    const listener = (e: MediaQueryListEvent) => setIsDarkTheme(e.matches);
+    mq.addEventListener("change", listener);
+    return () => mq.removeEventListener("change", listener);
   }, []);
   return isDarkTheme;
 };

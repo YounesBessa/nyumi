@@ -1,11 +1,20 @@
 import gql from "graphql-tag";
 
+const USER_FIELDS = `
+  id
+  email
+  token
+  firstname
+  goals {
+    step
+    smoke
+  }
+`;
+
 export const GET_CURRENT_USER = gql`
-  query {
+  query getCurrentUser {
     getCurrentUser {
-      id
-      email
-      firstname
+      ${USER_FIELDS}
     }
   }
 `;
@@ -13,24 +22,15 @@ export const GET_CURRENT_USER = gql`
 export const UPDATE_USER = gql`
   mutation updateUser($firstname: String!) {
     updateUser(firstname: $firstname) {
-      id
-      email
-      firstname
+      ${USER_FIELDS}
     }
   }
 `;
 
 export const UPDATE_USER_GOALS = gql`
-  mutation register($step: String!, $smoke: String!) {
+  mutation updateUserGoals($step: Int!, $smoke: Int!) {
     updateUserGoals(goals: { step: $step, smoke: $smoke }) {
-      id
-      email
-      token
-      firstname
-      goals {
-        step
-        smoke
-      }
+      ${USER_FIELDS}
     }
   }
 `;

@@ -24,11 +24,12 @@ const PrivateProvider: React.FC<Props> = ({ children }: Props) => {
   }, [user]);
 
   // Each private screen is its own route, so Ionic keeps it in the page stack
-  // after logout. Wrapping the placeholder in an IonPage lets Ionic hide it.
+  // after logout. Wrapping the placeholder in an IonPage lets Ionic hide it;
+  // it must not catch taps meant for the sign-in screens shown above it.
   return user ? (
     <>{children}</>
   ) : (
-    <IonPage>
+    <IonPage className="private-placeholder">
       <Loading />
     </IonPage>
   );

@@ -1,9 +1,9 @@
 {
-  "name": "client",
+  "name": "nyumi-client",
   "version": "0.0.1",
   "private": true,
   "type": "module",
-  "description": "An Ionic project",
+  "description": "Nyumi mobile app (Ionic React + Capacitor)",
   "engines": {
     "node": ">=24"
   },
@@ -16,7 +16,8 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "dev:ios": "ionic cap run ios -l --external",
-    "dev:android": "ionic cap run android -l --external"
+    "dev:android": "ionic cap run android -l --external",
+    "test": "vitest run"
   },
   "dependencies": {
     "@apollo/client": "^4.3.9",
@@ -31,6 +32,7 @@
     "@capacitor/keyboard": "^9.0.0",
     "@capacitor/status-bar": "^9.0.2",
     "@emotion/is-prop-valid": "^1.4.0",
+    "@fontsource/poppins": "^5.3.1",
     "@ionic/react": "^9.0.15",
     "@ionic/react-router": "^9.0.15",
     "chart.js": "^4.6.2",
@@ -66,7 +68,8 @@
     "prettier": "^3.10.2",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.74.0",
-    "vite": "^8.4.1"
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "@capacitor/cli": {

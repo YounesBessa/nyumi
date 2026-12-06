@@ -16,13 +16,14 @@ const main: MainTheme = {
     black: 900,
   },
   size: {
-    title: "32px",
-    large: "24px",
+    title: "30px",
+    large: "22px",
     medium: "18px",
     normal: "16px",
-    small: "13px",
-    tiny: "11px",
+    small: "14px",
+    tiny: "12px",
   },
+  radius: "14px",
   breakpoint: {
     /* Desktops and laptops */
     desktop: "1824px",

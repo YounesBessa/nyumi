@@ -106,7 +106,8 @@ export default createGlobalStyle`
     }
 
     body {
-        line-height: 1;
+        line-height: 1.35;
+        -webkit-font-smoothing: antialiased;
     }
 
     ol,
@@ -134,6 +135,12 @@ export default createGlobalStyle`
     
     /* main */
 
+    :root {
+        --ion-font-family: ${({ theme }) => theme.family.primary};
+        --ion-background-color: ${({ theme }) => theme.colors.layout.darker};
+        --ion-text-color: ${({ theme }) => theme.colors.text.lightest};
+    }
+
     html,
     body,
     #root {
@@ -150,27 +157,13 @@ export default createGlobalStyle`
 
     html,
     body {
-        scrollbar-color: rgba(0, 0, 0, 0.6) rgba(0, 0, 0, 0.3);
+        scrollbar-color: rgba(0, 0, 0, 0.3) transparent;
     }
 
-    ::-webkit-scrollbar {
-        width: 7px;
-        /* for vertical scrollbars */
-        height: 7px;
-        /* for horizontal scrollbars */
-    }
-
-    ::-webkit-scrollbar-track {
-        background: rgba(0, 0, 0, 0.3);
-    }
-
-    ::-webkit-scrollbar-thumb {
-        background: rgba(0, 0, 0, 0.6);
-        height: 10px;
-    }
-
-    ::-webkit-scrollbar-track-piece {
-        height: 30px;
+    /* placeholder of a private screen after logout (see PrivateProvider) */
+    .private-placeholder {
+        visibility: hidden !important;
+        pointer-events: none !important;
     }
 
     /* fonts */
@@ -188,13 +181,13 @@ export default createGlobalStyle`
 
     a {
         text-decoration: none;
-        color: rgba(255, 255, 255, 0.5);
-        transition: all 0.2s;
+        color: inherit;
+        transition: color 0.2s;
         cursor: pointer;
+    }
 
-        &:hover {
-            color: rgba(255, 255, 255, 1);
-        }
+    strong {
+        font-weight: ${({ theme }) => theme.weight.semiBold};
     }
 
     /* animations */

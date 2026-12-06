@@ -6,6 +6,5 @@ export type User = {
     step: number;
     smoke: number;
   };
-  iat: number;
-  exp: number;
+  token?: string;
 };

@@ -1,70 +1,66 @@
 import React from "react";
-import { jwtDecode } from "jwt-decode";
+import { client } from "../services/apollo/client";
+import { TOKEN_KEY, userFromToken } from "../services/auth/token";
+import { GET_CURRENT_USER } from "../queries/users";
 import { User } from "../types/auth";
+import { isUnauthenticated } from "../utils/graphQLErrors";
 
-const initialState = {
-  user: null,
+type AuthValue = {
+  user: User | null;
+  login: (userData: User) => void;
+  logout: () => void;
 };
-if (localStorage.getItem("jwtToken")) {
-  const decodedToken: any = jwtDecode(localStorage.getItem("jwtToken") || "");
 
-  if (decodedToken.exp * 1000 < Date.now()) {
-    localStorage.removeItem("jwtToken");
-  } else {
-    initialState.user = decodedToken;
-  }
-}
+const storedUser = () => {
+  const user = userFromToken(localStorage.getItem(TOKEN_KEY));
+  if (!user) localStorage.removeItem(TOKEN_KEY);
+  return user;
+};
 
-const AuthContext: React.Context<{
-  user?: User | undefined;
-  login: (_userData: any) => undefined;
-  logout: () => undefined;
-}> = React.createContext({
-  login: (_userData: any) => undefined,
+const AuthContext = React.createContext<AuthValue>({
+  user: null,
+  login: () => undefined,
   logout: () => undefined,
 });
 
-const authReducer = (state: any, action: any) => {
-  switch (action.type) {
-    case "LOGIN":
-      return {
-        ...state,
-        user: action.payload,
-      };
-    case "LOGOUT":
-      return {
-        ...state,
-        user: undefined,
-      };
-    default:
-      return state;
-  }
-};
+const AuthProvider = ({ children }: { children: React.ReactNode }) => {
+  const [user, setUser] = React.useState<User | null>(storedUser);
 
-const AuthProvider = (props: any) => {
-  const [state, dispatch] = React.useReducer(authReducer, initialState);
+  const login = React.useCallback((userData: User) => {
+    if (userData.token) localStorage.setItem(TOKEN_KEY, userData.token);
+    setUser(userData);
+  }, []);
 
-  const login = (userData: any) => {
-    localStorage.setItem("jwtToken", userData.token);
-    dispatch({
-      type: "LOGIN",
-      payload: userData,
-    });
-  };
+  const logout = React.useCallback(() => {
+    localStorage.removeItem(TOKEN_KEY);
+    setUser(null);
+    // Drop the previous account's cached statistics.
+    client.clearStore().catch(() => undefined);
+  }, []);
 
-  const logout = async () => {
-    localStorage.removeItem("jwtToken");
-    dispatch({ type: "LOGOUT" });
-  };
+  // The stored token may be outdated (goals changed on another device,
+  // account deleted...): refresh the user from the API once at start-up.
+  React.useEffect(() => {
+    if (!localStorage.getItem(TOKEN_KEY)) return;
+    client
+      .query<{ getCurrentUser: User }>({
+        query: GET_CURRENT_USER,
+        fetchPolicy: "network-only",
+      })
+      .then(({ data }) => {
+        if (data) login(data.getCurrentUser);
+      })
+      .catch((error) => {
+        if (isUnauthenticated(error)) logout();
+      });
+  }, [login, logout]);
 
-  console.log("auth state:", state.user);
-
-  return (
-    <AuthContext.Provider
-      value={{ user: state.user, login, logout }}
-      {...props}
-    />
+  const value = React.useMemo(
+    () => ({ user, login, logout }),
+    [user, login, logout]
   );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export { AuthContext, AuthProvider };

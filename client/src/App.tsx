@@ -1,7 +1,6 @@
 import { Route } from "react-router-dom";
 import { IonApp, IonRouterOutlet, setupIonicReact } from "@ionic/react";
 import { IonReactRouter } from "@ionic/react-router";
-//import Home from "./screens/Home";
 
 /* Core CSS required for Ionic components to work properly */
 import "@ionic/react/css/core.css";
@@ -19,12 +18,16 @@ import "@ionic/react/css/text-transformation.css";
 import "@ionic/react/css/flex-utils.css";
 import "@ionic/react/css/display.css";
 
-/* Theme variables */
+/* Poppins (bundled, works offline in the native apps) */
+import "@fontsource/poppins/400.css";
+import "@fontsource/poppins/500.css";
+import "@fontsource/poppins/600.css";
+import "@fontsource/poppins/700.css";
+
 import SignUp from "./screens/Auth/SignUp";
 import ROUTES from "./constants/routes";
 import SignIn from "./screens/Auth/SignIn";
 import Recovery from "./screens/Auth/Recovery";
-import RecoveryChange from "./screens/Auth/Recovery/Change";
 import Account from "./screens/Account";
 import Goal from "./screens/Goal";
 import React from "react";
@@ -109,10 +112,6 @@ const App: React.FC = () => {
                     }
                   />
 
-                  <Route
-                    path={ROUTES.RECOVERY_CHANGE}
-                    element={<RecoveryChange />}
-                  />
                   <Route
                     path={ROUTES.RECOVERY_CODE}
                     element={<RecoveryCode />}

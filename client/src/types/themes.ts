@@ -1,8 +1,11 @@
 export type Theme = {
   id: number;
+  name: string;
   colors: {
     layout: {
+      /** cards and inputs */
       darkest: string;
+      /** page background */
       darker: string;
       dark: string;
       light: string;
@@ -10,14 +13,28 @@ export type Theme = {
       lightest: string;
     };
     text: {
+      /** main text */
       lightest: string;
       lighter: string;
+      /** secondary text */
       light: string;
       dark: string;
       darker: string;
+      /** text on primary buttons */
       darkest: string;
     };
-    accent: { light: string; red: string; green: string };
+    accent: {
+      /** primary buttons */
+      light: string;
+      red: string;
+      green: string;
+      orange: string;
+    };
+    border: string;
+    /** home cards: cigarettes and steps */
+    smoke: string;
+    step: string;
+    onCard: string;
   };
 };
 
@@ -44,6 +61,7 @@ export type MainTheme = {
     small: string;
     tiny: string;
   };
+  radius: string;
   breakpoint: {
     /* Desktops and laptops */
     desktop: string;

@@ -1,123 +1,111 @@
+import { useMutation } from "@apollo/client/react";
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import Brand from "../../../components/Auth/Brand";
 import Field from "../../../components/Form/Field";
 import {
   AuthButton,
   AuthContainer,
   AuthForm,
-  AuthHeader,
   AuthStepDescription,
   AuthStepHeader,
   AuthStepTitle,
-  AuthTitle,
-  FieldContainer,
   FieldGroup,
+  Notice,
 } from "../../../components/Layout/Auth";
 import Page from "../../../components/Page";
 import ROUTES from "../../../constants/routes";
 import { AuthContext } from "../../../contexts/Auth";
 import { useForm } from "../../../hooks/useForm";
-import graphQLErrors from "../../../utils/graphQLErrors";
-import { useMutation } from "@apollo/client/react";
 import { REGISTER_USER } from "../../../queries/auth";
-import APP from "../../../constants/app";
+import { User } from "../../../types/auth";
 import capitalize from "../../../utils/captitalize";
+import { fieldErrors } from "../../../utils/graphQLErrors";
 
 const SignUp: React.FC = () => {
   const navigate = useNavigate();
   const context = React.useContext(AuthContext);
 
-  const registerUserCallback = () => {
-    // Errors are handled by onError below.
-    addUser().catch(() => undefined);
-  };
+  const [addUser, { loading }] = useMutation<{ register: User }>(REGISTER_USER);
 
-  const { onChange, onSubmit, values, valid, setErrors, errors } = useForm(
-    registerUserCallback,
-    {
-      email: "",
-      password: "",
-      firstname: "",
-    }
+  const { onChange, onSubmit, values, errors, setErrors, filled } = useForm(
+    (vars) => {
+      if (vars.password.length < 8) {
+        setErrors({ password: "Au moins 8 caractères" });
+        return;
+      }
+      addUser({
+        variables: { ...vars, firstname: capitalize(vars.firstname.trim()) },
+      })
+        .then(({ data }) => {
+          if (!data) return;
+          context.login(data.register);
+          navigate(ROUTES.GOAL);
+        })
+        .catch((err) => setErrors(fieldErrors(err)));
+    },
+    { firstname: "", email: "", password: "" }
   );
-
-  const [addUser, { loading }] = useMutation<any>(REGISTER_USER, {
-    update(_, { data: { register: userData } }) {
-      context.login(userData);
-      navigate(ROUTES.GOAL);
-    },
-    onError(err) {
-      setErrors(graphQLErrors(err)[0].extensions?.exception.errors);
-    },
-    variables: values,
-  });
 
   return (
     <Page>
       <AuthContainer>
-        <AuthHeader>
-          <AuthTitle>{APP.NAME}</AuthTitle>
-        </AuthHeader>
+        <Brand />
         <AuthStepHeader>
           <AuthStepTitle>Commençons</AuthStepTitle>
           <AuthStepDescription>
-            Nous avons besoin de mieux vous connaître
+            Crée ton compte, puis fixe-toi des objectifs.
           </AuthStepDescription>
         </AuthStepHeader>
-        <AuthForm onSubmit={onSubmit}>
+        <AuthForm onSubmit={onSubmit} noValidate>
+          {errors.general && (
+            <Notice $tone="error" role="alert">
+              {errors.general}
+            </Notice>
+          )}
+          <Field
+            label="Prénom"
+            onChange={onChange}
+            value={values.firstname}
+            type="text"
+            id="firstname"
+            name="firstname"
+            autoComplete="given-name"
+            maxLength={50}
+            error={errors.firstname}
+          />
+          <Field
+            label="E-mail"
+            onChange={onChange}
+            value={values.email}
+            type="email"
+            id="email"
+            name="email"
+            autoComplete="email"
+            placeholder="toi@exemple.fr"
+            error={errors.email}
+          />
+          <Field
+            label="Mot de passe"
+            onChange={onChange}
+            value={values.password}
+            type="password"
+            id="password"
+            name="password"
+            autoComplete="new-password"
+            hint="Au moins 8 caractères"
+            error={errors.password}
+          />
           <FieldGroup>
-            <FieldContainer>
-              <Field
-                onChange={onChange}
-                type="text"
-                id="firstname"
-                name="firstname"
-                placeholder="Prénom"
-                errors={errors}
-                setErrors={setErrors}
-                error={errors?.firstname}
-                value={capitalize(values.firstname)}
-                autoFocus
-                required
-              />
-            </FieldContainer>
-          </FieldGroup>
-          <FieldGroup>
-            <FieldContainer>
-              <Field
-                onChange={onChange}
-                type="email"
-                id="email"
-                name="email"
-                placeholder="Email"
-                required
-              />
-            </FieldContainer>
-          </FieldGroup>
-          <FieldGroup>
-            <FieldContainer>
-              <Field
-                onChange={onChange}
-                type="password"
-                id="password"
-                name="password"
-                placeholder="Mot de passe"
-                required
-              />
-            </FieldContainer>
-          </FieldGroup>
-          <FieldGroup>
-            <AuthButton type={"submit"} valid={valid}>
-              {"S'enregistrer"}
+            <AuthButton type="submit" disabled={!filled || loading}>
+              {loading ? "Création…" : "Créer mon compte"}
             </AuthButton>
             <AuthButton
-              valid
+              type="button"
               outline
-              onClick={() => {
-                navigate(ROUTES.SIGN_IN);
-              }}
+              onClick={() => navigate(ROUTES.SIGN_IN)}
             >
-              {"Retour"}
+              J’ai déjà un compte
             </AuthButton>
           </FieldGroup>
         </AuthForm>

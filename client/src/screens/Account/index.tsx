@@ -1,190 +1,194 @@
 import { useMutation } from "@apollo/client/react";
+import { useIonAlert } from "@ionic/react";
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
 import Theme from "../../components/Account/Theme";
 import Field from "../../components/Form/Field";
-import {
-  AuthButton,
-  AuthForm,
-  AuthStepDescription,
-  AuthStepHeader,
-  AuthStepTitle,
-  FieldContainer,
-  FieldGroup,
-} from "../../components/Layout/Auth";
+import { AuthForm, Notice } from "../../components/Layout/Auth";
+import Button from "../../components/Layout/Button";
+import { ArrowRight, Flag, Logout, Trash } from "../../components/Icon";
 import Page from "../../components/Page";
+import { Muted, Panel, Section, SectionTitle } from "../../components/Ui";
 import ROUTES from "../../constants/routes";
-import { StatusBar } from "@awesome-cordova-plugins/status-bar";
 import { AuthContext } from "../../contexts/Auth";
 import { useForm } from "../../hooks/useForm";
 import { DELETE_USER, UPDATE_USER } from "../../queries/users";
 import themes from "../../services/themes";
+import { User } from "../../types/auth";
 import capitalize from "../../utils/captitalize";
-import { clearStorage } from "../../services/storage";
+import { fieldErrors } from "../../utils/graphQLErrors";
+import { formatNumber } from "../../utils/stats";
 
 const Account: React.FC = () => {
   const navigate = useNavigate();
-
+  const [presentAlert] = useIonAlert();
   const { user, login, logout } = React.useContext(AuthContext);
+  const [saved, setSaved] = React.useState(false);
+  const [deleteError, setDeleteError] = React.useState("");
 
-  const updateUserCallback = () => {
-    updateUser();
-  };
+  const [updateUser, { loading }] = useMutation<{ updateUser: User }>(
+    UPDATE_USER
+  );
+  const [deleteUser] = useMutation(DELETE_USER);
 
-  const { values, onChange, onSubmit, errors, setErrors } = useForm(
-    updateUserCallback,
-    {
-      email: user?.email || "",
-      firstname: user?.firstname || "",
-    }
+  const { values, setValues, onChange, onSubmit, errors, setErrors } = useForm(
+    ({ firstname }) => {
+      updateUser({ variables: { firstname: capitalize(firstname.trim()) } })
+        .then(({ data }) => {
+          if (!data) return;
+          login(data.updateUser);
+          setSaved(true);
+        })
+        .catch((err) => setErrors(fieldErrors(err)));
+    },
+    { firstname: user?.firstname || "" }
   );
 
-  const [updateUser] = useMutation<any>(UPDATE_USER, {
-    variables: values,
-    update(_, { data: { updateUser: _userData } }) {
-      login(_userData);
-    },
-  });
+  React.useEffect(() => {
+    if (user) setValues({ firstname: user.firstname });
+  }, [user, setValues]);
 
-  const [deleteUser] = useMutation(DELETE_USER, {
-    update() {
-      clearStorage();
-      logout();
-      navigate(ROUTES.SIGN_IN);
-    },
-  });
+  const signOut = () => {
+    logout();
+    navigate(ROUTES.SIGN_IN);
+  };
+
+  const confirmDelete = () =>
+    presentAlert({
+      header: "Supprimer le compte ?",
+      message:
+        "Ton compte et toutes tes statistiques seront supprimés définitivement.",
+      buttons: [
+        { text: "Annuler", role: "cancel" },
+        {
+          text: "Supprimer",
+          role: "destructive",
+          handler: () => {
+            setDeleteError("");
+            deleteUser()
+              .then(signOut)
+              .catch((err) => setDeleteError(fieldErrors(err).general));
+          },
+        },
+      ],
+    });
 
   return (
-    <Page toolbar>
-      <AuthStepHeader>
-        <AuthStepTitle>Compte</AuthStepTitle>
-        <AuthStepDescription>
-          Gérez votre compte et vos objectifs
-        </AuthStepDescription>
-      </AuthStepHeader>
-      <AuthForm onSubmit={() => console.log("hello world")}>
-        <FieldGroup>
-          <FieldContainer>
+    <Page toolbar title="Compte">
+      <Section>
+        <Panel>
+          <SectionTitle>Profil</SectionTitle>
+          <AuthForm onSubmit={onSubmit} noValidate>
             <Field
-              type={"text"}
-              id={"firstname"}
-              name={"firstname"}
-              placeholder={"First Name"}
-              errors={errors}
-              setErrors={setErrors}
-              error={errors?.firstname}
-              onChange={onChange}
-              value={capitalize(values.firstname)}
-              required
+              label="Prénom"
+              id="firstname"
+              name="firstname"
+              autoComplete="given-name"
+              maxLength={50}
+              value={values.firstname}
+              onChange={(e) => {
+                setSaved(false);
+                onChange(e);
+              }}
+              error={errors.firstname || errors.general}
             />
-          </FieldContainer>
-        </FieldGroup>
-        <FieldGroup>
-          <FieldContainer>
             <Field
-              type="email"
+              label="E-mail"
               id="email"
               name="email"
-              placeholder="Email"
-              onChange={onChange}
-              value={values.email.toLowerCase()}
-              error={errors.email}
-              setErrors={setErrors}
-              errors={errors}
-              required
+              type="email"
+              value={user?.email || ""}
+              readOnly
             />
-          </FieldContainer>
-        </FieldGroup>
-        <FieldGroup>
-          <AuthButton valid outline onClick={() => navigate(ROUTES.RECOVERY)}>
-            {"Changer de mot de passe"}
-          </AuthButton>
-        </FieldGroup>
-      </AuthForm>
+            <Button
+              type="submit"
+              disabled={
+                loading ||
+                !values.firstname.trim() ||
+                saved ||
+                values.firstname.trim() === user?.firstname
+              }
+            >
+              {loading
+                ? "Enregistrement…"
+                : saved
+                  ? "Enregistré"
+                  : "Enregistrer"}
+            </Button>
+          </AuthForm>
+        </Panel>
+      </Section>
 
-      <Content>
-        <Section>
-          <SubTitle>Objectifs</SubTitle>
-          <Row>
-            <AuthButton valid onClick={() => navigate(ROUTES.GOAL)}>
-              {"Modifier les objectifs"}
-            </AuthButton>
-          </Row>
-        </Section>
-        <Section>
-          <SubTitle>Thème</SubTitle>
-          <Row>
-            <Theme
-              name={"Clair"}
-              color={"rgb(225, 224, 223)"}
-              theme={themes.light}
-            />
-            <Theme
-              name={"Sombre"}
-              color={"rgb(30, 31, 32)"}
-              theme={themes.dark}
-            />
-            <Theme
-              name={"Rouge"}
-              color={"rgb(214, 48, 49)"}
-              theme={themes.red}
-            />
-          </Row>
-        </Section>
-        <AuthButton
-          valid
-          onClick={(event) => {
-            onSubmit(event);
-          }}
-        >
-          {"Sauvegarder"}
-        </AuthButton>
+      <Section>
+        <LinkRow type="button" onClick={() => navigate(ROUTES.GOAL)}>
+          <Flag />
+          <span>
+            <strong>Mes objectifs</strong>
+            <Muted>
+              {user?.goals.smoke ?? 0} cigarettes max ·{" "}
+              {formatNumber(user?.goals.step ?? 0)} pas par jour
+            </Muted>
+          </span>
+          <ArrowRight />
+        </LinkRow>
+      </Section>
 
-        <AuthButton
-          valid
-          outline
-          onClick={() => {
-            logout();
-            navigate(ROUTES.SIGN_IN);
-          }}
-        >
-          {"Déconnexion"}
-        </AuthButton>
-        <DeleteAccountButton valid outline onClick={() => deleteUser()}>
-          {"Supprimer mon compte"}
-        </DeleteAccountButton>
-      </Content>
+      <Section>
+        <SectionTitle>Thème</SectionTitle>
+        <Themes>
+          <Theme theme={themes.light} />
+          <Theme theme={themes.dark} />
+          <Theme theme={themes.red} />
+        </Themes>
+      </Section>
+
+      <Section>
+        <SectionTitle>Sécurité</SectionTitle>
+        <Button type="button" outline onClick={() => navigate(ROUTES.RECOVERY)}>
+          Changer de mot de passe
+        </Button>
+        <Button type="button" outline onClick={signOut}>
+          <Logout /> Déconnexion
+        </Button>
+        <Button type="button" outline danger onClick={confirmDelete}>
+          <Trash /> Supprimer mon compte
+        </Button>
+        {deleteError && (
+          <Notice $tone="error" role="alert">
+            {deleteError}
+          </Notice>
+        )}
+      </Section>
     </Page>
   );
 };
 
-const Content = styled.div`
+const Themes = styled.div`
   display: flex;
-  flex-direction: column;
-  padding: 0 15px;
+  gap: 12px;
 `;
 
-const Section = styled.div`
-  display: flex;
-  flex-direction: column;
-  margin-top: 15px;
-`;
+const LinkRow = styled.button`
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+  border-radius: ${({ theme }) => theme.radius};
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  background: ${({ theme }) => theme.colors.layout.darkest};
+  color: ${({ theme }) => theme.colors.text.lightest};
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
 
-const SubTitle = styled.h3`
-  font-size: ${({ theme }) => theme.size.medium};
-  font-weight: ${({ theme }) => theme.weight.semiBold};
-`;
-
-const Row = styled.div`
-  margin-top: 10px;
-  display: flex;
-  flex-direction: row;
-`;
-
-const DeleteAccountButton = styled(AuthButton)`
-  color: ${({ theme }) => theme.colors.accent.red};
-  border-color: ${({ theme }) => theme.colors.accent.red};
+  span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
 `;
 
 export default Account;

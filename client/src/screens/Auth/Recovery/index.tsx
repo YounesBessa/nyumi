@@ -1,96 +1,100 @@
-import graphQLErrors from "../../../utils/graphQLErrors";
 import { useMutation } from "@apollo/client/react";
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import Brand from "../../../components/Auth/Brand";
 import Field from "../../../components/Form/Field";
 import {
   AuthButton,
   AuthContainer,
   AuthForm,
-  AuthHeader,
   AuthStepDescription,
   AuthStepHeader,
   AuthStepTitle,
-  AuthTitle,
-  FieldContainer,
   FieldGroup,
+  Notice,
 } from "../../../components/Layout/Auth";
 import Page from "../../../components/Page";
 import ROUTES from "../../../constants/routes";
 import { useForm } from "../../../hooks/useForm";
 import { RECOVER_USER } from "../../../queries/auth";
+import { fieldErrors } from "../../../utils/graphQLErrors";
 
+/** Step 1 of the password recovery: send a code by e-mail. */
 const Recovery: React.FC = () => {
   const navigate = useNavigate();
+  const [message, setMessage] = React.useState("");
 
-  const [success, setSuccess] = React.useState<boolean>(false);
-  const [errors, setErrors] = React.useState({
-    email: "",
-  });
+  const [recover, { loading }] = useMutation<{
+    recoverUser: { success: boolean; message?: string };
+  }>(RECOVER_USER);
 
-  const recoverCallback = () => {
-    // Errors are handled by onError below.
-    recover().catch(() => undefined);
-  };
-
-  const { onChange, onSubmit, values, valid } = useForm(recoverCallback, {
-    email: "",
-  });
-
-  const [recover, { loading }] = useMutation<any>(RECOVER_USER, {
-    update(_, { data }) {
-      setSuccess(data?.recoverUser.success);
+  const { onChange, onSubmit, values, errors, setErrors, filled } = useForm(
+    ({ email }) => {
+      setMessage("");
+      recover({ variables: { email: email.trim() } })
+        .then(({ data }) =>
+          setMessage(
+            data?.recoverUser.message ||
+              "Si un compte existe pour cette adresse, un code vient d’être envoyé."
+          )
+        )
+        .catch((err) => setErrors(fieldErrors(err)));
     },
-    onError(err) {
-      setErrors({
-        email: graphQLErrors(err)[0].message,
-      });
-    },
-    variables: values,
-  });
+    { email: "" }
+  );
+
+  const goToCode = () =>
+    navigate(
+      `${ROUTES.RECOVERY_CODE}?email=${encodeURIComponent(values.email.trim())}`
+    );
 
   return (
     <Page>
       <AuthContainer>
-        <AuthHeader>
-          <AuthTitle>Nyumi</AuthTitle>
-        </AuthHeader>
+        <Brand />
         <AuthStepHeader>
           <AuthStepTitle>Mot de passe oublié ?</AuthStepTitle>
           <AuthStepDescription>
-            Nous allons t’aider à le récupérer !
+            Entre ton e-mail : nous t’envoyons un code à 6 chiffres pour choisir
+            un nouveau mot de passe.
           </AuthStepDescription>
         </AuthStepHeader>
-        <AuthForm onSubmit={onSubmit}>
+        <AuthForm onSubmit={onSubmit} noValidate>
+          {errors.general && (
+            <Notice $tone="error" role="alert">
+              {errors.general}
+            </Notice>
+          )}
+          {message && <Notice role="status">{message}</Notice>}
+          <Field
+            label="E-mail"
+            type="email"
+            id="email"
+            name="email"
+            autoComplete="email"
+            placeholder="toi@exemple.fr"
+            value={values.email}
+            error={errors.email}
+            onChange={onChange}
+          />
           <FieldGroup>
-            <FieldContainer>
-              <Field
-                type="email"
-                id="email"
-                name="email"
-                placeholder="Email"
-                autoFocus
-                required
-                value={values.email.toLowerCase()}
-                error={errors.email}
-                setErrors={setErrors}
-                errors={errors}
-                onChange={onChange}
-              />
-            </FieldContainer>
-          </FieldGroup>
-          <FieldGroup>
-            <AuthButton type={"submit"} loading={loading} valid={valid}>
-              {"Réinitialiser le mot de passe"}
+            <AuthButton type="submit" disabled={!filled || loading}>
+              {loading ? "Envoi…" : "Recevoir un code"}
             </AuthButton>
             <AuthButton
-              valid
+              type="button"
               outline
-              onClick={() => {
-                navigate(ROUTES.SIGN_IN);
-              }}
+              disabled={!filled}
+              onClick={goToCode}
             >
-              {"Retour"}
+              J’ai reçu un code
+            </AuthButton>
+            <AuthButton
+              type="button"
+              outline
+              onClick={() => navigate(ROUTES.SIGN_IN)}
+            >
+              Retour
             </AuthButton>
           </FieldGroup>
         </AuthForm>

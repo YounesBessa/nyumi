@@ -2,48 +2,39 @@ import React from "react";
 import { ThemeProvider } from "styled-components";
 import useThemeDetector from "../hooks/useThemeDetector";
 import themes from "../services/themes";
-import { Theme } from "../types/themes";
+
+type AppTheme = (typeof themes)[keyof typeof themes];
+
+const byId = (id: string | null): AppTheme | undefined =>
+  Object.values(themes).find((t) => t.id.toString() === id);
 
 const GlobalThemeContext = React.createContext({
-  globalTheme: themes.light,
-  setGlobalTheme: (theme: Theme) => undefined,
+  globalTheme: themes.light as AppTheme,
+  setGlobalTheme: (_theme: AppTheme): void => undefined,
 });
 
-const GlobalThemeProvider = (props: any) => {
+const GlobalThemeProvider = ({ children }: { children: React.ReactNode }) => {
   const isDarkTheme = useThemeDetector();
-  const [globalTheme, setGlobalTheme] = React.useState(
-    isDarkTheme ? themes.dark : themes.light
+  // A theme picked in the Account screen is saved; otherwise follow the system.
+  const [saved, setSaved] = React.useState(() =>
+    byId(localStorage.getItem("theme"))
   );
+  const globalTheme = saved ?? (isDarkTheme ? themes.dark : themes.light);
 
-  React.useEffect(() => {
-    const theme = localStorage.getItem("theme");
-    console.log("theme:", theme);
-
-    switch (theme) {
-      case "1":
-        setGlobalTheme(themes.light);
-        localStorage.setItem("theme", themes.light.id.toString());
-        break;
-      case "0":
-        setGlobalTheme(themes.dark);
-        localStorage.setItem("theme", themes.dark.id.toString());
-        break;
-      default:
-        setGlobalTheme(isDarkTheme ? themes.dark : themes.light);
-        localStorage.setItem(
-          "theme",
-          isDarkTheme ? themes.dark.id.toString() : themes.light.id.toString()
-        );
-        break;
-    }
+  const setGlobalTheme = React.useCallback((theme: AppTheme) => {
+    localStorage.setItem("theme", theme.id.toString());
+    setSaved(theme);
   }, []);
 
+  React.useEffect(() => {
+    document
+      .querySelector("meta[name=theme-color]")
+      ?.setAttribute("content", globalTheme.colors.layout.darker);
+  }, [globalTheme]);
+
   return (
-    <GlobalThemeContext.Provider
-      value={{ globalTheme, setGlobalTheme }}
-      {...props}
-    >
-      <ThemeProvider theme={globalTheme}>{props.children}</ThemeProvider>
+    <GlobalThemeContext.Provider value={{ globalTheme, setGlobalTheme }}>
+      <ThemeProvider theme={globalTheme}>{children}</ThemeProvider>
     </GlobalThemeContext.Provider>
   );
 };

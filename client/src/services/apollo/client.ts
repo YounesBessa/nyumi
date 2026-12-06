@@ -6,20 +6,17 @@ import {
 } from "@apollo/client";
 import { SetContextLink } from "@apollo/client/link/context";
 
+// Base URL of the API, read at build time (the client appends /graphql).
 const uri =
-  (import.meta.env.VITE_API_URL || "http://localhost:5000") + "/graphql";
+  (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/$/, "") +
+  "/graphql";
 
-const httpLink = new HttpLink({
-  uri,
-  credentials: "same-origin",
-});
+const httpLink = new HttpLink({ uri });
 
 const authLink = new SetContextLink(() => {
   const token = localStorage.getItem("jwtToken");
   return {
-    headers: {
-      Authorization: token ? `Mskn ${token}` : "",
-    },
+    headers: token ? { Authorization: `Mskn ${token}` } : {},
   };
 });
 

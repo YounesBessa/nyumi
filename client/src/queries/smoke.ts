@@ -1,8 +1,8 @@
 import gql from "graphql-tag";
 
 export const GET_SMOKES = gql`
-  {
-    getAllSmoke {
+  query getAllSmoke($days: Int) {
+    getAllSmoke(days: $days) {
       createdAt
     }
   }
