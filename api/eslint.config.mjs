@@ -16,7 +16,11 @@ export default tseslint.config(
     },
     rules: {
       semi: ["error", "always"],
-      quotes: ["error", "double"],
+      quotes: [
+        "error",
+        "double",
+        { avoidEscape: true, allowTemplateLiterals: true },
+      ],
       "no-console": 0,
       "prettier/prettier": ["error", { endOfLine: "auto" }],
       // Newer recommended sets made these errors; keep them as warnings as before

@@ -1,143 +1,93 @@
-import moment from "moment";
+// Input validation. Messages are user-facing (the app is in French).
 
-export const validateRegisterInput = (email: string, password: string) => {
-  const errors: any = {};
-  if (email.trim() === "") {
-    errors.email = "Email must not be empty";
-  } else {
-    const regEx =
-      /^([0-9a-zA-Z]([-.\w]*[0-9a-zA-Z])*@([0-9a-zA-Z][-\w]*[0-9a-zA-Z]\.)+[a-zA-Z]{2,9})$/;
-    if (!email.match(regEx)) {
-      errors.email = "Email must be a valid email address";
-    }
-  }
-  if (password === "") {
-    errors.password = "Password must not empty";
-  } /* else if (password !== confirmPassword) {
-    errors.confirmPassword = "Passwords must match";
-  } */
+type Errors = Record<string, string>;
+const result = (errors: Errors) => ({
+  errors,
+  valid: Object.keys(errors).length === 0,
+});
 
-  return {
-    errors,
-    valid: Object.keys(errors).length < 1,
-  };
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export const PASSWORD_MIN = 8;
+export const LIMITS = {
+  firstname: 50,
+  stepGoal: 100_000,
+  smokeGoal: 100,
+  walkAmount: 100_000,
+};
+
+export const normalizeEmail = (email: string): string =>
+  (email || "").trim().toLowerCase();
+
+const checkEmail = (email: string, errors: Errors) => {
+  if (!email) errors.email = "L'e-mail est obligatoire";
+  else if (email.length > 254 || !EMAIL_RE.test(email))
+    errors.email = "Adresse e-mail invalide";
+};
+
+const checkPassword = (password: string, errors: Errors) => {
+  if (!password) errors.password = "Le mot de passe est obligatoire";
+  else if (password.length < PASSWORD_MIN)
+    errors.password = `Au moins ${PASSWORD_MIN} caractères`;
+  else if (password.length > 128) errors.password = "Mot de passe trop long";
+};
+
+export const validateFirstname = (firstname: string, errors: Errors = {}) => {
+  const value = (firstname || "").trim();
+  if (!value) errors.firstname = "Le prénom est obligatoire";
+  else if (value.length > LIMITS.firstname)
+    errors.firstname = `${LIMITS.firstname} caractères maximum`;
+  return result(errors);
+};
+
+export const validateRegisterInput = (
+  email: string,
+  password: string,
+  firstname: string
+) => {
+  const errors: Errors = {};
+  checkEmail(email, errors);
+  checkPassword(password, errors);
+  validateFirstname(firstname, errors);
+  return result(errors);
 };
 
 export const validateLoginInput = (email: string, password: string) => {
-  const errors: any = {};
-  if (email.trim() === "") {
-    errors.email = "Email must not be empty";
-  }
-  if (password.trim() === "") {
-    errors.password = "Password must not be empty";
-  }
-
-  return {
-    errors,
-    valid: Object.keys(errors).length < 1,
-  };
+  const errors: Errors = {};
+  if (!email) errors.email = "L'e-mail est obligatoire";
+  if (!password) errors.password = "Le mot de passe est obligatoire";
+  return result(errors);
 };
 
 export const validateChangePasswordInput = (
   email: string,
-  token: string,
+  code: string,
   password: string,
   confirmPassword: string
 ) => {
-  const errors: any = {};
-  if (email.trim() === "") {
-    errors.email = "Email must not be empty";
-  } else {
-    const regEx =
-      /^([0-9a-zA-Z]([-.\w]*[0-9a-zA-Z])*@([0-9a-zA-Z][-\w]*[0-9a-zA-Z]\.)+[a-zA-Z]{2,9})$/;
-    if (!email.match(regEx)) {
-      errors.email = "Email must be a valid email address";
-    }
-  }
-  if (!token) errors.token = "Token must not be empty";
-  if (password === "") {
-    errors.password = "Password must not empty";
-  } else if (password !== confirmPassword) {
-    errors.confirmPassword = "Passwords must match";
-  }
-
-  return {
-    errors,
-    valid: Object.keys(errors).length < 1,
-  };
+  const errors: Errors = {};
+  checkEmail(email, errors);
+  if (!/^\d{6}$/.test(code || "")) errors.code = "Le code contient 6 chiffres";
+  checkPassword(password, errors);
+  if (!errors.password && password !== confirmPassword)
+    errors.confirmPassword = "Les mots de passe ne correspondent pas";
+  return result(errors);
 };
 
-export const validatePromoCodeInput = (discount: number, dates: string[]) => {
-  const errors: any = {};
+const isIntInRange = (value: unknown, max: number) =>
+  Number.isInteger(value) && (value as number) >= 0 && (value as number) <= max;
 
-  if (discount < 0 || discount > 100) {
-    errors.discount = "Discount must be a percentage";
-  }
-
-  dates.forEach((date: string) => {
-    if (!date || date.trim() === "") errors.date = "Date must not be empty";
-
-    if (!date.match(/^\d{4}-\d{2}-\d{2}$/))
-      errors.date = "Date must be in the format YYYY-MM-DD";
-
-    if (!moment(date, "YYYY-MM-DD").isValid())
-      errors.date = "Date must be a valid date";
-
-    if (moment(date).isBefore(moment()))
-      errors.date = "Date must be in the future";
-  });
-
-  return {
-    errors,
-    valid: Object.keys(errors).length < 1,
-  };
+export const validateGoals = (goals: { step: number; smoke: number }) => {
+  const errors: Errors = {};
+  if (!goals || !isIntInRange(goals.step, LIMITS.stepGoal))
+    errors.step = `Entre 0 et ${LIMITS.stepGoal.toLocaleString("fr-FR")} pas`;
+  if (!goals || !isIntInRange(goals.smoke, LIMITS.smokeGoal))
+    errors.smoke = `Entre 0 et ${LIMITS.smokeGoal} cigarettes`;
+  return result(errors);
 };
 
-export const validateDateInput = (
-  { startDate, endDate }: { startDate: string; endDate: string },
-  future = true
-) => {
-  const errors: any = {};
-  const checkValidDate = (date: string, propName: string) => {
-    if (!date || date.trim() === "")
-      errors[propName] = "Date must not be empty";
-
-    if (!date.match(/^\d{4}-\d{2}-\d{2}$/))
-      errors[propName] = "Date must be in the format YYYY-MM-DD";
-
-    if (!moment(date, "YYYY-MM-DD").isValid())
-      errors[propName] = "Date must be a valid date";
-
-    if (future && moment(date, "YYYY-MM-DD").isBefore(moment()))
-      errors[propName] = "Date must be in the future";
-  };
-  checkValidDate(startDate, "startDate");
-  checkValidDate(endDate, "endDate");
-
-  return {
-    errors,
-    valid: Object.keys(errors).length < 1,
-  };
-};
-
-export const validateIso2Input = (iso2: string) => {
-  const errors: any = {};
-  if (!iso2) errors.iso2 = "ISO2 must not be empty";
-  if (!iso2.match(/^[A-Z]{2}$/)) errors.iso2 = "ISO2 must be 2 letters";
-
-  return {
-    errors,
-    valid: Object.keys(errors).length < 1,
-  };
-};
-
-export const validateIso3Input = (iso3: string) => {
-  const errors: any = {};
-  if (!iso3) errors.iso3 = "ISO3 must not be empty";
-  if (!iso3.match(/^[A-Z]{3}$/)) errors.iso3 = "ISO3 must be 3 letters";
-
-  return {
-    errors,
-    valid: Object.keys(errors).length < 1,
-  };
+export const validateWalkAmount = (amount: number) => {
+  const errors: Errors = {};
+  if (!isIntInRange(amount, LIMITS.walkAmount) || amount < 1)
+    errors.amount = `Entre 1 et ${LIMITS.walkAmount.toLocaleString("fr-FR")} pas`;
+  return result(errors);
 };

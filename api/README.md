@@ -1,39 +1,33 @@
 # Nyumi – API
 
-The GraphQL backend for **Nyumi**, a mobile app that helps people reduce smoking and walk more. It was a **school group project** (2022). This repository is my fork of the team repo [`needforschool/nyumi-api`](https://github.com/needforschool/nyumi-api). The mobile client is in [`nyumi-client`](https://github.com/YounesBessa/nyumi-client).
+GraphQL backend of [Nyumi](../README.md): accounts, goals, cigarettes and steps. Node 24 · Fastify 5 · Apollo Server 5 · Mongoose 9 · TypeScript.
 
-## Features
-
-- **Users**: register, log in (JWT), get the current user, update their first name, set daily goals (`updateUserGoals`) and delete the account.
-- **Password recovery**: `recoverUser` emails a code with Nodemailer, and `updateUserPassword` checks the code and sets a new password (passwords are hashed with bcryptjs).
-- **Statistics**: `addSmoke` logs a cigarette, `addWalk(amount)` logs steps, and `getAllSmoke` / `getAllWalk` return the history.
-- Input validation and authenticated resolvers (the `Authorization` header is checked in `checkAuth`).
-
-## Stack
-
-Node.js 22.15+ · TypeScript 5 · Fastify 5 · Apollo Server 5 (GraphQL, `@as-integrations/fastify`) · MongoDB / Mongoose 9 · Nodemailer · dotenv-flow
-
-The GraphQL endpoint is `POST /graphql`. Apollo Server 4+ enables CSRF prevention: `GET` queries must send a `Content-Type: application/json` (or `apollo-require-preflight`) header, which Apollo Client does by default.
-
-## Getting started
+## Development
 
 ```bash
 yarn install
-cp .env.example .env    # then fill in MongoDB, SECRET_KEY and SMTP settings
-yarn build && yarn start   # compiles to ./dist and runs it (PORT, default 8000)
+cp .env.example .env      # MongoDB URI, SECRET_KEY, optional SMTP
+yarn seed                 # demo account demo@example.com / demo-password (yarn reset: wipe + reseed)
+yarn dev                  # tsx watch, http://localhost:8000/graphql
 ```
 
-`yarn dev` runs the TypeScript sources directly with `tsx watch` (restarts on changes). `yarn lint` runs ESLint (flat config in `eslint.config.mjs`) with Prettier.
+| Script | |
+| --- | --- |
+| `yarn build` / `yarn start` | compile to `dist/` and run it |
+| `yarn typecheck` / `yarn lint` | `tsc --noEmit`, ESLint + Prettier |
+| `yarn test` | Vitest; the GraphQL tests run when `MONGODB_TEST_URI` is set (the database is wiped), e.g. `MONGODB_TEST_URI=mongodb://localhost:27017/nyumi-test yarn test` |
+| `yarn seed:prod` / `yarn reset:prod` | same as seed/reset with the compiled code (Docker image) |
 
-Environment variables are listed in [`.env.example`](.env.example):
+`GET /health` reports the database state. The Docker image (`Dockerfile`) creates the demo account on start when `SEED_DEMO=1`.
 
-- `MONGODB_*` are assembled into the connection string.
-- `SECRET_KEY` signs JWTs. Always set it: the code falls back to a hard-coded default.
-- `MAIL_*` configures the SMTP account used for recovery emails.
+## API
 
-Requirements: Node.js 22.15 or newer (current LTS; tested with Node 24), Yarn 1 and MongoDB (tested with MongoDB 8).
+- Queries: `getCurrentUser`, `getAllSmoke(days)`, `getAllWalk(days)` (`days` = last N days, today included).
+- Mutations: `register`, `login`, `updateUser(firstname)`, `updateUserGoals(goals: {step, smoke})`, `deleteUser`, `recoverUser(email)`, `updateUserPassword(email, code, password, confirmPassword)`, `addSmoke`, `addWalk(amount)` (both return today's total).
+- Authentication: `Authorization: Mskn <jwt>` (30-day tokens, regenerated when the profile or goals change).
+- Errors carry `extensions.code` (`BAD_USER_INPUT`, `UNAUTHENTICATED`, `FORBIDDEN`, `TOO_MANY_REQUESTS`); input errors list fields in `extensions.errors`.
 
-Dependencies were upgraded to their latest versions in December 2026 (Node 24, Yarn 1): `yarn install --frozen-lockfile`, `tsc --noEmit` and `yarn lint` pass, and `yarn audit` (and `npm audit` on a generated lockfile) report 0 vulnerabilities. `package.json` pins `@graphql-tools/utils` to a patched 12.x release through `resolutions`, because `@apollo/server` 5.5 still allows only vulnerable versions (GHSA-c4qx-w738-7hr3).
+Security: bcrypt password hashes; login, register and recovery are rate-limited per IP (and per e-mail for login); the same answer is given for unknown e-mails; recovery codes are 6 random digits, stored as SHA-256 hashes, valid 30 minutes and 5 attempts; in demo mode (`APP_DEMO=1`) no e-mail is sent and the demo account cannot be deleted.
 
 ## My contributions
 
@@ -43,4 +37,4 @@ The API was mostly written by Antoine Kingue and Jérémy. My work (merged throu
 - Added the goals types to the GraphQL schema and a first version of the user-goals update resolver. Antoine later refined it into `updateUserGoals`.
 - Simplified and restyled the "change password" email template.
 
-My main contribution to Nyumi is on the client side; see [`nyumi-client`](https://github.com/YounesBessa/nyumi-client).
+My main contribution to Nyumi is on the client side; see [`client/`](../client/README.md).

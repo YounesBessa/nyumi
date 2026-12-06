@@ -2,8 +2,8 @@
 
 export default `#graphql
   type UserGoals {
-    step: Int
-    smoke: Int
+    step: Int!
+    smoke: Int!
   }
   type StatisticWalk {
     amount: Int!
@@ -14,6 +14,7 @@ export default `#graphql
   }
   type Success {
     success: Boolean!
+    message: String
   }
   type User {
     id: ID!
@@ -24,8 +25,8 @@ export default `#graphql
     goals: UserGoals!
   }
   input GoalsInput {
-    step: String!
-    smoke: String!
+    step: Int!
+    smoke: Int!
   }
   input RegisterInput {
     email: String!
@@ -34,21 +35,21 @@ export default `#graphql
   }
   type Query {
     #User
-    getCurrentUser: User
+    getCurrentUser: User!
 
-    #Statistic
-    getAllSmoke: [StatisticSmoke]
-    getAllWalk: [StatisticWalk]
+    #Statistic (days: only the last N days, today included)
+    getAllSmoke(days: Int): [StatisticSmoke!]!
+    getAllWalk(days: Int): [StatisticWalk!]!
   }
   type Mutation {
     #User
-    register(registerInput: RegisterInput): User!
+    register(registerInput: RegisterInput!): User!
     login(email: String!, password: String!): User!
 
-    updateUser(firstname: String): User!
-    deleteUser: Boolean
+    updateUser(firstname: String!): User!
+    deleteUser: Boolean!
 
-    updateUserGoals(goals: GoalsInput): User!
+    updateUserGoals(goals: GoalsInput!): User!
 
     recoverUser(email: String!): Success!
     updateUserPassword(
@@ -58,7 +59,7 @@ export default `#graphql
       confirmPassword: String!
     ): User!
 
-    #Statistic
+    #Statistic (both return today's total)
     addSmoke: Int!
     addWalk(amount: Int!): Int!
   }
