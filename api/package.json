@@ -1,0 +1,46 @@
+{
+  "name": "nyumi-api",
+  "version": "1.0.0",
+  "main": "dist/index.js",
+  "engines": {
+    "node": ">=22.15"
+  },
+  "scripts": {
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "watch": "tsc -w",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
+  },
+  "dependencies": {
+    "@apollo/server": "^5.5.4",
+    "@as-integrations/fastify": "^3.1.0",
+    "@fastify/cors": "^11.4.3",
+    "bcryptjs": "^3.0.3",
+    "chalk": "^6.0.1",
+    "dotenv-flow": "^4.1.0",
+    "fastify": "^5.12.8",
+    "graphql": "^16.15.0",
+    "jsonwebtoken": "^9.0.3",
+    "moment": "^2.31.0",
+    "mongoose": "^9.13.2",
+    "nodemailer": "^10.6.4"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^22.20.7",
+    "@types/nodemailer": "^8.0.2",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-prettier": "^5.5.7",
+    "prettier": "^3.10.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0"
+  },
+  "resolutions": {
+    "@graphql-tools/utils": "^12.1.0"
+  }
+}
