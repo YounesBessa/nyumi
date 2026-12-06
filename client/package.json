@@ -38,7 +38,7 @@
     "chart.js": "^4.6.2",
     "cordova-plugin-health": "^3.3.2",
     "cordova-plugin-statusbar": "^4.0.0",
-    "graphql": "^16.15.0",
+    "graphql": "^17.1.0",
     "graphql-tag": "^2.12.6",
     "iconsax-react": "^0.0.8",
     "ionicons": "^8.1.1",
