@@ -1,0 +1,50 @@
+# Full Nyumi demo: MongoDB + API (demo mode, seeded) + web build.
+#   docker compose -f compose.demo.yaml up -d --build
+#   open http://localhost:4121  (demo@example.com / demo-password)
+# Nightly reset: docker compose -f compose.demo.yaml exec api node dist/scripts/seed.js --reset
+name: nyumi-demo
+
+services:
+  mongo:
+    image: mongo:8
+    container_name: nyumi-demo-mongo
+    volumes:
+      - nyumi-demo-mongo:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      retries: 12
+
+  api:
+    build: ./api
+    image: nyumi-demo-api
+    container_name: nyumi-demo-api
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      PORT: 8000
+      MONGODB_URI: mongodb://mongo:27017/nyumi
+      SECRET_KEY: ${SECRET_KEY:-change-me-demo-secret-0123456789}
+      APP_DEMO: "1"
+      SEED_DEMO: "1"
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4121}
+      TZ: Europe/Paris
+    ports:
+      - "${API_PORT:-4120}:8000"
+
+  client:
+    build:
+      context: ./client
+      args:
+        VITE_API_URL: ${PUBLIC_API_URL:-http://localhost:4120}
+        VITE_DEMO: "1"
+    image: nyumi-demo-client
+    container_name: nyumi-demo-client
+    depends_on:
+      - api
+    ports:
+      - "${WEB_PORT:-4121}:80"
+
+volumes:
+  nyumi-demo-mongo:
