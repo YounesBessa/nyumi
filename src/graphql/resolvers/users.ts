@@ -53,7 +53,12 @@ export default {
         const user = checkAuth(context);
         // get current user with user id from context
         const currentUser = await _getUser(user.id);
-        return currentUser;
+        // User.token is non-null in the schema: return a fresh token, like login does.
+        return {
+          ...currentUser.toObject({ minimize: false }),
+          id: currentUser._id,
+          token: generateToken(currentUser),
+        };
       } catch (err) {
         Log.error(err);
         return null;
@@ -273,8 +278,8 @@ export default {
 
       try {
         await User.findByIdAndDelete(user.id);
-        await StatisticSmoke.deleteMany({ userId: user.id });
-        await StatisticWalk.deleteMany({ userId: user.id });
+        await StatisticSmoke.deleteMany({ user: user.id });
+        await StatisticWalk.deleteMany({ user: user.id });
 
         return true;
       } catch (err) {
