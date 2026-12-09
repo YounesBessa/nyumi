@@ -1,9 +1,9 @@
 import { useMutation } from "@apollo/client/react";
-import { useIonAlert } from "@ionic/react";
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import styled from "styled-components";
 import Theme from "../../components/Account/Theme";
+import ConfirmDialog from "../../components/ConfirmDialog";
 import Field from "../../components/Form/Field";
 import { AuthForm, Notice } from "../../components/Layout/Auth";
 import Button from "../../components/Layout/Button";
@@ -22,10 +22,10 @@ import { formatNumber } from "../../utils/stats";
 
 const Account: React.FC = () => {
   const navigate = useNavigate();
-  const [presentAlert] = useIonAlert();
   const { user, login, logout } = React.useContext(AuthContext);
   const [saved, setSaved] = React.useState(false);
   const [deleteError, setDeleteError] = React.useState("");
+  const [confirmingDelete, setConfirmingDelete] = React.useState(false);
 
   const [updateUser, { loading }] = useMutation<{ updateUser: User }>(
     UPDATE_USER
@@ -54,25 +54,13 @@ const Account: React.FC = () => {
     navigate(ROUTES.SIGN_IN);
   };
 
-  const confirmDelete = () =>
-    presentAlert({
-      header: "Supprimer le compte ?",
-      message:
-        "Ton compte et toutes tes statistiques seront supprimés définitivement.",
-      buttons: [
-        { text: "Annuler", role: "cancel" },
-        {
-          text: "Supprimer",
-          role: "destructive",
-          handler: () => {
-            setDeleteError("");
-            deleteUser()
-              .then(signOut)
-              .catch((err) => setDeleteError(fieldErrors(err).general));
-          },
-        },
-      ],
-    });
+  const deleteAccount = () => {
+    setConfirmingDelete(false);
+    setDeleteError("");
+    deleteUser()
+      .then(signOut)
+      .catch((err) => setDeleteError(fieldErrors(err).general));
+  };
 
   return (
     <Page toolbar title="Compte">
@@ -151,7 +139,12 @@ const Account: React.FC = () => {
         <Button type="button" outline onClick={signOut}>
           <Logout /> Déconnexion
         </Button>
-        <Button type="button" outline danger onClick={confirmDelete}>
+        <Button
+          type="button"
+          outline
+          danger
+          onClick={() => setConfirmingDelete(true)}
+        >
           <Trash /> Supprimer mon compte
         </Button>
         {deleteError && (
@@ -160,6 +153,17 @@ const Account: React.FC = () => {
           </Notice>
         )}
       </Section>
+
+      <ConfirmDialog
+        open={confirmingDelete}
+        title="Supprimer le compte ?"
+        message="Ton compte et toutes tes statistiques seront supprimés définitivement."
+        cancelLabel="Annuler"
+        confirmLabel="Supprimer"
+        danger
+        onConfirm={deleteAccount}
+        onCancel={() => setConfirmingDelete(false)}
+      />
     </Page>
   );
 };

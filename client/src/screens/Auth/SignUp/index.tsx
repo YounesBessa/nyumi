@@ -1,6 +1,6 @@
 import { useMutation } from "@apollo/client/react";
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import Brand from "../../../components/Auth/Brand";
 import Field from "../../../components/Form/Field";
 import {

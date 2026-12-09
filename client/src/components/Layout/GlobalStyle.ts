@@ -1,6 +1,121 @@
 import { createGlobalStyle } from "styled-components";
 
 export default createGlobalStyle`
+    /* base: box model, app-like body (fixed, no page bounce), form controls */
+
+    * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none;
+    }
+
+    html {
+        width: 100%;
+        height: 100%;
+        font-family: ${({ theme }) => theme.family.primary};
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+    }
+
+    body {
+        -moz-osx-font-smoothing: grayscale;
+        margin: 0;
+        padding: 0;
+        position: fixed;
+        width: 100%;
+        max-width: 100%;
+        height: 100%;
+        max-height: 100%;
+        transform: translateZ(0);
+        text-rendering: optimizeLegibility;
+        overflow: hidden;
+        touch-action: manipulation;
+        -webkit-user-drag: none;
+        word-wrap: break-word;
+        overscroll-behavior-y: none;
+    }
+
+    img {
+        max-width: 100%;
+    }
+
+    label,
+    input,
+    select,
+    textarea {
+        font-family: inherit;
+        line-height: normal;
+    }
+
+    textarea {
+        overflow: auto;
+        height: auto;
+        font: inherit;
+        color: inherit;
+    }
+
+    form,
+    input,
+    optgroup,
+    select {
+        margin: 0;
+        font: inherit;
+        color: inherit;
+    }
+
+    a,
+    button,
+    input,
+    textarea {
+        touch-action: manipulation;
+    }
+
+    a {
+        background-color: transparent;
+    }
+
+    button {
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        font-family: inherit;
+        font-style: inherit;
+        font-variant: inherit;
+        line-height: 1;
+        text-transform: none;
+        cursor: pointer;
+        -webkit-appearance: button;
+    }
+
+    a[disabled],
+    button[disabled],
+    input[disabled] {
+        cursor: default;
+    }
+
+    button::-moz-focus-inner,
+    input::-moz-focus-inner {
+        padding: 0;
+        border: 0;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+        height: auto;
+    }
+
+    input[type="search"]::-webkit-search-cancel-button,
+    input[type="search"]::-webkit-search-decoration {
+        -webkit-appearance: none;
+    }
+
+    td,
+    th {
+        padding: 0;
+    }
+
+    /* reset */
+
     html,
     body,
     div,
@@ -135,12 +250,6 @@ export default createGlobalStyle`
     
     /* main */
 
-    :root {
-        --ion-font-family: ${({ theme }) => theme.family.primary};
-        --ion-background-color: ${({ theme }) => theme.colors.layout.darker};
-        --ion-text-color: ${({ theme }) => theme.colors.text.lightest};
-    }
-
     html,
     body,
     #root {
@@ -158,12 +267,6 @@ export default createGlobalStyle`
     html,
     body {
         scrollbar-color: rgba(0, 0, 0, 0.3) transparent;
-    }
-
-    /* placeholder of a private screen after logout (see PrivateProvider) */
-    .private-placeholder {
-        visibility: hidden !important;
-        pointer-events: none !important;
     }
 
     /* fonts */

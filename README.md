@@ -16,7 +16,7 @@ A mobile app (French UI) that helps you smoke less and walk more: log each cigar
 - Accounts with password recovery by e-mailed code, and light, dark or red theme.
 
 ## Tech stack
-**Ionic React 9 · React 19 · Capacitor 9 · Apollo Client 4 · Chart.js · Node 24 · Fastify 5 · Apollo Server 5 (GraphQL) · MongoDB 8 / Mongoose 9 · TypeScript**
+**React 19 · React Router 7 · Capacitor 9 · Apollo Client 4 · Chart.js · Node 24 · Fastify 5 · Apollo Server 5 (GraphQL) · MongoDB 8 / Mongoose 9 · TypeScript**
 
 ## Run it locally
 ```bash
@@ -28,7 +28,7 @@ Without Docker: see [api/README.md](api/README.md) and [client/README.md](client
 
 ## How it works
 ```
- Ionic app (web / iOS / Android) ──GraphQL──▶ Fastify + Apollo Server ──▶ MongoDB
+ React app (web / iOS / Android) ──GraphQL──▶ Fastify + Apollo Server ──▶ MongoDB
    Apple Health / Health Connect ─┘ (steps)     JWT auth, rate limiting
 ```
 The app talks to one GraphQL endpoint (`/graphql`) with a JWT (`Authorization: Mskn <token>`). Every cigarette and walk is stored with its date; the app groups them per day to draw charts and compare with your goals. On a phone, steps counted by the health app since midnight are added automatically.
@@ -40,7 +40,7 @@ api/                 GraphQL API (Fastify, Apollo Server, Mongoose)
   src/graphql/       schema and resolvers (users, statistics)
   src/scripts/seed.ts  demo account + six weeks of data (--reset wipes first)
   test/              Vitest: unit tests + GraphQL tests against MongoDB
-client/              Ionic React app (Vite), android/ and ios/ Capacitor projects
+client/              React app (Vite), android/ and ios/ Capacitor projects
   src/screens/       Home, Statistic (smoke, step), Goal, Account, Auth
 docs/screenshots/    README images
 compose.demo.yaml    MongoDB + API + web build (nginx)
@@ -68,7 +68,7 @@ Compose (`.env.example`): `SECRET_KEY`, `PUBLIC_API_URL`, `CORS_ORIGINS`, `API_P
 
 ## Notes
 - The step sync needs a real phone with Apple Health or Health Connect; the web version uses manual entry.
-- `@ionic/react-router` 9 still requires React Router 6, which has open advisories with no patched 6.x release (open redirects through user-controlled links, SSR, ReDoS in route matching). The app only navigates to fixed routes; upgrade when Ionic supports React Router 7+.
+- The client started on Ionic React; Ionic was later removed (plain React Router 7 and styled-components, same look) so React Router could be upgraded past 6.x.
 
 ## Team & credits
 Built by Antoine Kingue ([@AntoineKM](https://github.com/AntoineKM)), Jérémy, m02xime and Younès Bessa ([@YounesBessa](https://github.com/YounesBessa)). Original repositories: [needforschool/nyumi-api](https://github.com/needforschool/nyumi-api) and [needforschool/nyumi-client](https://github.com/needforschool/nyumi-client); this repository merges both histories into `api/` and `client/`.

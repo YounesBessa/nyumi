@@ -1,5 +1,5 @@
 import React from "react";
-import { Link as InternalLink } from "react-router-dom";
+import { Link as InternalLink } from "react-router";
 
 interface LinkProps {
   href: string;

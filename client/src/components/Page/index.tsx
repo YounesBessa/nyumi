@@ -1,5 +1,4 @@
-import { IonContent, IonPage } from "@ionic/react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import styled from "styled-components";
 import ROUTES from "../../constants/routes";
 import { BackSquare } from "../Icon";
@@ -53,14 +52,32 @@ const Page: React.FC<Props> = ({
   );
 };
 
-const Container = styled(IonPage)`
+/* Full-screen page: fills the viewport, only its content scrolls */
+const Container = styled.div`
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  contain: layout size style;
   background-color: ${({ theme }) => theme.colors.layout.darker};
   color: ${({ theme }) => theme.colors.text.lightest};
 `;
 
-const Content = styled(IonContent)`
-  --background: ${({ theme }) => theme.colors.layout.darker};
-  --color: ${({ theme }) => theme.colors.text.lightest};
+/* Scroll area; the page behind it paints the background */
+const Content = styled.div`
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  will-change: scroll-position;
+  z-index: 0;
+  touch-action: pan-x pan-y pinch-zoom;
+  padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  color: ${({ theme }) => theme.colors.text.lightest};
 `;
 
 /* Phone-width column, centred on larger screens */
