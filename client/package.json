@@ -28,7 +28,7 @@
     "@capacitor/ios": "^9.1.0",
     "@emotion/is-prop-valid": "^1.4.0",
     "@fontsource/poppins": "^5.3.1",
-    "chart.js": "^4.6.2",
+    "chart.js": "^4.6.3",
     "cordova-plugin-health": "^3.3.2",
     "graphql": "^16.15.0",
     "graphql-tag": "^2.12.6",
