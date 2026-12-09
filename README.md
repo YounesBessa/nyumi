@@ -2,7 +2,7 @@
 
 A mobile app (French UI) that helps you smoke less and walk more: log each cigarette and your steps, set daily goals and follow your progress on charts.
 
-<!-- DEMO: https://... -->
+**Live demo:** https://nyumi.demo.younesbessa.com (demo account in “Run it locally”, data resets nightly)
 
 ![Screenshot](docs/screenshots/main.png)
 
