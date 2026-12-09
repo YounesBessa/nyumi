@@ -1,6 +1,6 @@
 import { useMutation } from "@apollo/client/react";
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import styled from "styled-components";
 import { Add, Chart, Setting2 } from "../../components/Icon";
 import Page, { IconButton } from "../../components/Page";

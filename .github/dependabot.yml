@@ -38,12 +38,6 @@ updates:
       # Stay on graphql 16
       - dependency-name: "graphql"
         update-types: ["version-update:semver-major"]
-      # Ionic (@ionic/react-router) requires react-router 6
-      - dependency-name: "react-router"
-        update-types: ["version-update:semver-major"]
-      # Ionic (@ionic/react-router) requires react-router 6
-      - dependency-name: "react-router-dom"
-        update-types: ["version-update:semver-major"]
   - package-ecosystem: "docker"
     directories: ["/api", "/client"]
     schedule:

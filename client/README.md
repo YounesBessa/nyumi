@@ -1,6 +1,6 @@
 # Nyumi – client
 
-Ionic React app of [Nyumi](../README.md) (web, iOS and Android through Capacitor). Ionic 9 · React 19 · React Router 6 · Vite · Apollo Client 4 · Chart.js · styled-components. The UI is in French.
+React app of [Nyumi](../README.md) (web, iOS and Android through Capacitor). React 19 · React Router 7 · Capacitor 9 · Vite · Apollo Client 4 · Chart.js · styled-components. The UI is in French.
 
 ## Development
 
@@ -16,7 +16,7 @@ npm run dev                  # http://localhost:5173
 | --- | --- |
 | `npm run build` | type-check, then production build in `dist/` (static, ready for any static host; `public/_redirects` handles SPA routes) |
 | `npm run typecheck` / `npm run lint` | `tsc --noEmit`, ESLint + Prettier |
-| `npm test` | Vitest (statistics helpers, token parsing, API error mapping) |
+| `npm test` | Vitest (statistics helpers, token parsing, API error mapping, private-route guard) |
 
 Build-time variables: `VITE_API_URL` (API base URL, `/graphql` is appended) and `VITE_DEMO=1` (shows the demo account on the sign-in screen). The `Dockerfile` builds the web app and serves it with nginx.
 
@@ -35,13 +35,13 @@ npx cap open android    # Android Studio (Android SDK, JDK 21)
 npx cap open ios        # Xcode 16 or later (macOS only), iOS 16+ deployment target
 ```
 
-The `dev:ios` and `dev:android` scripts start live reload through the Ionic CLI (`npm i -g @ionic/cli`).
+The `dev:ios` and `dev:android` scripts build the web app, sync it and run it on a device or simulator (`npx cap run ios` / `npx cap run android`).
 
 If a native project ever gets out of sync, delete the folder, then run `npx cap add android` (or `ios`) and apply the HealthKit / Health Connect settings above again.
 
 Step counts come from `cordova-plugin-health` 3, which uses Apple HealthKit on iOS and Google Health Connect on Android (Google Fit is no longer supported). On Android, the user needs the Health Connect app, and a store release needs a privacy policy (see the plugin's README).
 
-React Router stays on 6.x: `@ionic/react-router` 9 requires `>=6.4 <7`, and npm audit reports advisories with no patched 6.x release (see the root README). `@capacitor/cli`'s `tar` dependency is pinned to the patched 8.x through `overrides`.
+`@capacitor/cli`'s `tar` dependency is pinned to the patched 8.x through `overrides`.
 
 ## My contributions
 

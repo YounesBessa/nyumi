@@ -1,6 +1,6 @@
 import { useMutation } from "@apollo/client/react";
 import React from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router";
 import styled from "styled-components";
 import Brand from "../../../../components/Auth/Brand";
 import Field from "../../../../components/Form/Field";
@@ -61,7 +61,8 @@ const RecoveryCode: React.FC = () => {
       }
     );
 
-  // Ionic keeps the screen mounted: follow the e-mail of the latest visit.
+  // The screen stays mounted when only the query changes: follow the e-mail
+  // of the latest visit.
   React.useEffect(() => {
     const email = new URLSearchParams(search).get("email");
     if (email) setValues((v) => ({ ...v, email }));
