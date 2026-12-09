@@ -1,5 +1,5 @@
 # Nyumi web build, served by nginx. The API URL is baked in at build time.
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
