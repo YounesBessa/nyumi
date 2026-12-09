@@ -1,5 +1,7 @@
 # Nyumi API: build the TypeScript sources, then run with production dependencies only.
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
+# Node 26 images no longer ship Yarn 1: install the version the lockfile was made with.
+RUN npm install -g yarn@1.22.22 && npm cache clean --force
 WORKDIR /app
 COPY package.json yarn.lock ./
 RUN yarn install --frozen-lockfile
@@ -7,7 +9,8 @@ COPY tsconfig.json tsconfig.build.json ./
 COPY src ./src
 RUN yarn build
 
-FROM node:24-alpine
+FROM node:26-alpine
+RUN npm install -g yarn@1.22.22 && npm cache clean --force
 ENV NODE_ENV=production
 WORKDIR /app
 COPY package.json yarn.lock ./
