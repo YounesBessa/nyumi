@@ -28,7 +28,7 @@
     "fastify": "^5.12.8",
     "graphql": "^16.15.0",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.13.2",
+    "mongoose": "^9.13.5",
     "nodemailer": "^10.6.4"
   },
   "devDependencies": {
