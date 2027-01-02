@@ -2001,10 +2001,10 @@ negotiator@^1.0.0:
   dependencies:
     content-type "^2.1.0"
 
-nodemailer@^10.6.4:
-  version "10.6.4"
-  resolved "https://registry.yarnpkg.com/nodemailer/-/nodemailer-10.6.4.tgz#833a9821a29284f0b6689dee28ed6be251268338"
-  integrity sha512-uyC6SAynzDI8ANWhtOHb0crABGYgcCGXDLaavYYIH/NqL8upzRfAL/SW8LXPPx93JVFAqKMV6TFTPTc1HfRvxQ==
+nodemailer@^11.4.1:
+  version "11.4.1"
+  resolved "https://registry.yarnpkg.com/nodemailer/-/nodemailer-11.4.1.tgz#83c5fb938f8542b64274ca24488f8e0f8d6f8a26"
+  integrity sha512-Vfj6SpGMgdMBoWm9YD3Z90aNNc8Aln5fUYFeaBebKzcAsgTJ1oBqqW/QqtQOHVbBlyMkl+6W/1ms2B7tz7K+zg==
 
 object-assign@^4:
   version "4.1.1"
