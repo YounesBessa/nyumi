@@ -19,7 +19,7 @@
     "reset:prod": "node dist/scripts/seed.js --reset"
   },
   "dependencies": {
-    "@apollo/server": "^5.5.4",
+    "@apollo/server": "^5.5.5",
     "@as-integrations/fastify": "^3.1.0",
     "@fastify/cors": "^11.4.3",
     "bcryptjs": "^3.0.3",
